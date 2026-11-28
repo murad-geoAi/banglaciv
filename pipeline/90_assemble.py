@@ -29,7 +29,8 @@ g = gpd.read_parquet(INTERIM / "grid" / "hexes.parquet")
 df = pd.DataFrame(g.drop(columns="geometry"))
 for path in ["rivers/hex_river.parquet", "water/hex_water.parquet", "dem/hex_dem.parquet",
              "landcover/hex_landcover.parquet", "population/hex_pop.parquet",
-             "nightlights/hex_ntl.parquet", "infra/hex_infra.parquet"]:
+             "nightlights/hex_ntl.parquet", "infra/hex_infra.parquet", "hazards/hex_cyclone.parquet",
+             "hazards/hex_flood.parquet", "hazards/hex_quakes.parquet"]:
     t = pd.read_parquet(INTERIM / path)
     df = df.merge(t.drop(columns=[c for c in ("n_px",) if c in t.columns]), on="h3", how="left")
 
@@ -88,6 +89,8 @@ agg = hx.groupby("adm2_pcode").agg(hexes=("h3", "size"), elev_mean=("elev_mean",
                                     ntl_sum=("ntl_sum", "sum"), power_mw=("power_mw", "sum"),
                                     industrial_km2=("industrial_km2", "sum"),
                                     km_road_national=("km_road_national", "sum"), km_rail=("km_rail", "sum"),
+                                    flood100_frac=("flood100_frac", "mean"), cyclone_count=("cyclone_count", "mean"),
+                                    cyclone_count_max=("cyclone_count", "max"), quakes_100km=("quakes_100km", "mean"),
                                     **{c: (c, "sum") for c in hx.columns if c.startswith("n_")}).reset_index()
 dist = dist.merge(agg, on="adm2_pcode", how="left")
 dist.to_parquet(PROCESSED / "districts.parquet")

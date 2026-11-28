@@ -19,7 +19,8 @@ cols = ["h3", "terrain", "feature", "land_frac", "adm2_name", "adm3_name", "wate
         "lc_built_frac", "lc_mangrove_frac", "pop", "pop_density_km2", "adm2_pcode",
         "ntl_mean", "ntl_sum", "n_factory_garment", "n_factory_other", "n_industrial_area", "industrial_km2",
         "n_university", "n_college", "n_school", "n_hospital", "n_worship", "n_heritage", "n_museum",
-        "power_mw", "km_road_national", "km_road_regional", "km_rail"]
+        "power_mw", "km_road_national", "km_road_regional", "km_rail",
+        "flood100_frac", "flood100_depth_mean", "cyclone_count", "cyclone_max_wind_kt", "quakes_100km"]
 cols = [c for c in cols if c in h.columns]
 out = {}
 for c in cols:
@@ -59,6 +60,22 @@ ln["geometry"] = ln.to_crs(32646).geometry.simplify(150).to_crs(4326).set_precis
 ln = ln[~ln.geometry.is_empty]
 ln = ln.dissolve(by=["category", "subtype"]).reset_index()
 (WEB_DATA / "transport.geojson").write_text(ln.to_json(drop_id=True))
+
+tr = gpd.read_parquet(INTERIM / "hazards" / "cyclone_tracks.parquet")
+tr = tr[tr.season >= 1960][["SID", "name", "season", "wind_kt", "category", "geometry"]]
+bb = h_bounds = (84.5, 17.5, 96.5, 28.5)
+tr = tr.cx[bb[0]:bb[2], bb[1]:bb[3]]
+tr["geometry"] = tr.geometry.set_precision(0.01)
+tr["wind_kt"] = tr.wind_kt.round(0)
+(WEB_DATA / "cyclones.geojson").write_text(tr.to_json(drop_id=True))
+st = pd.read_parquet(INTERIM / "hazards" / "cyclone_storms.parquet")
+st = st[["SID", "name", "season", "max_wind_near_bd_kt", "category_near_bd", "landfall_time", "landfall_lon", "landfall_lat"]]
+st["landfall_time"] = st.landfall_time.astype(str).replace("NaT", None)
+(WEB_DATA / "storms.json").write_text(st.round(3).to_json(orient="records"))
+qk = gpd.read_parquet(INTERIM / "hazards" / "quakes.parquet")
+qk = qk[qk.mag >= 5.0][["time", "mag", "depth", "place", "latitude", "longitude"]].round(3)
+qk["time"] = qk.time.str[:10]
+(WEB_DATA / "quakes.json").write_text(qk.to_json(orient="records"))
 
 import json as _j
 (WEB_DATA / "meta.json").write_text(_j.dumps({"nightlights": _j.loads((INTERIM / "nightlights" / "meta.json").read_text())}))

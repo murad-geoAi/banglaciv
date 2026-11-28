@@ -46,6 +46,18 @@ const LENSES = [
   { id: 'roads', label: 'Roads', level: 'hex', field: 'km_roads', unit: 'km of national + regional roads per hex',
     ramp: ['#f2ede3', '#ddd2bd', '#c2ae8b', '#9f875f', '#77603e', '#4b3a24'], fmt: v => v.toFixed(0),
     source: 'OpenStreetMap' },
+  { id: 'floods', label: 'Floods', level: 'hex', field: 'flood100_frac', type: 'count', unit: 'share of land flooded in a 1-in-100-year river flood',
+    ramp: ['#f5f1e6', '#d4e6ee', '#9fcbe0', '#5fa6cf', '#2c78b3', '#123f7a'], fmt: v => Math.round(v * 100) + '%',
+    source: 'Copernicus EMS / GloFAS river flood hazard maps v2.1 (modelled)' },
+  { id: 'cyclones', label: 'Cyclones', level: 'hex', field: 'cyclone_count', type: 'count', unit: 'storms (≥ 34 kt) passing within 100 km, 1960–2024',
+    ramp: ['#f4efe6', '#e7d3e6', '#cfa6d4', '#ad74bd', '#84479f', '#58237a'], fmt: v => Math.round(v).toString(),
+    source: 'NOAA IBTrACS v04r01 (IMD winds); tracks drawn on top', tracks: true },
+  { id: 'quakes', label: 'Earthquakes', level: 'hex', field: 'quakes_100km', unit: 'M ≥ 4.5 earthquakes within 100 km since 1900',
+    ramp: ['#f4efe6', '#f0dcc4', '#e3b48c', '#cf8458', '#ad5534', '#7a2f1c'], fmt: v => Math.round(v).toString(),
+    source: 'USGS earthquake catalogue (ComCat)' },
+  { id: 'elevation', label: 'Elevation', level: 'hex', field: 'elev_mean', unit: 'mean surface height (m)',
+    ramp: ['#2f6b4f', '#6f9a58', '#b9c26f', '#e0cf8a', '#c79a63', '#8e6243'], fmt: v => Math.round(v) + ' m',
+    source: 'Copernicus DEM GLO-90' },
   { id: 'literacy', label: 'Literacy', level: 'district', field: 'literacy_7plus', unit: '% aged 7+',
     ramp: ['#f2e6c9', '#cfdca6', '#9fca85', '#68ad6d', '#3b8a5a', '#1d5f45'], fmt: v => v.toFixed(1) + '%',
     source: 'BBS Census 2022' },
@@ -123,7 +135,11 @@ new ResizeObserver(() => map.resize()).observe(document.getElementById('map'));
 const dataP = Promise.all([
   loadJSON('data/hexes.json'), loadJSON('data/rivers.geojson'), loadJSON('data/districts.geojson'), loadJSON('data/cities.json'),
   loadJSON('data/points.json'), loadJSON('data/transport.geojson'), loadJSON('data/meta.json'),
+  loadJSON('data/cyclones.geojson'),
 ]);
+const CYCLONE_COLORS = ['match', ['get', 'category'],
+  'Super Cyclonic Storm', '#ff2d6f', 'Extremely Severe Cyclonic Storm', '#ff5a3c', 'Very Severe Cyclonic Storm', '#ff9a3c',
+  'Severe Cyclonic Storm', '#ffd04a', 'Cyclonic Storm', '#fff59a', '#d8d8d8'];
 
 // ---- original map icons, drawn on canvas (no external assets) ----
 function icon(draw, size = 28) {
@@ -173,6 +189,7 @@ function lensColorExpr(lens, breaks) {
 function setLens(id) {
   state.lens = id;
   const lens = LENSES.find(l => l.id === id);
+  if (map.getLayer('cyclone-tracks')) map.setLayoutProperty('cyclone-tracks', 'visibility', lens.tracks ? 'visible' : 'none');
   document.querySelectorAll('#lenses button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   const legend = document.getElementById('legend');
   if (id === 'terrain') {
@@ -235,7 +252,7 @@ function showCity(c) {
 }
 
 map.on('load', async () => {
-  const [cols, rivers, districts, cities, points, transport, meta] = await dataP;
+  const [cols, rivers, districts, cities, points, transport, meta, cyclones] = await dataP;
   state.cols = cols; state.districts = districts;
   const ntlLens = LENSES.find(l => l.id === 'ntl');
   ntlLens.source = meta.nightlights.source;
@@ -266,6 +283,16 @@ map.on('load', async () => {
   map.addLayer({ id: 'rail', type: 'line', source: 'transport', filter: ['==', ['get', 'category'], 'rail'],
     paint: { 'line-color': '#2b2b2b', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 1.8], 'line-dasharray': [3, 2], 'line-opacity': 0.7 } });
 
+  map.addSource('cyclones', { type: 'geojson', data: cyclones });
+  map.addLayer({ id: 'cyclone-tracks', type: 'line', source: 'cyclones', layout: { visibility: 'none', 'line-cap': 'round' },
+    filter: ['>=', ['coalesce', ['get', 'wind_kt'], 0], 34],
+    paint: { 'line-color': CYCLONE_COLORS, 'line-opacity': 0.85,
+      'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'wind_kt'], 34], 34, 1, 64, 2, 100, 3.5, 127, 5] } });
+  map.on('click', 'cyclone-tracks', (e) => {
+    const p = e.features[0].properties;
+    new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat)
+      .setHTML(`<b>${p.name && p.name !== 'UNNAMED' ? p.name : 'Unnamed storm'} (${p.season})</b><br><small>${p.category} · ${p.wind_kt} kt here</small>`).addTo(map);
+  });
   for (const [k, v] of Object.entries(ICONS)) map.addImage('ic-' + k, v.img, { pixelRatio: v.ratio });
   const ptsFC = { type: 'FeatureCollection', features: points
     .filter(p => ICONS[p.category])

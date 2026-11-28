@@ -5,7 +5,7 @@
 - [x] **Phase 3** — Terrain: DEM, land cover, surface water → terrain classes
 - [x] **Phase 4** — Population + census tables → cities
 - [x] **Phase 5** — Economy + infrastructure (night lights, factories, power, ports, airports, universities)
-- [ ] **Phase 6** — Hazards (cyclones, floods)
+- [x] **Phase 6** — Hazards (cyclones, floods)
 - [ ] **Phase 7** — Civ mapping: yields, districts, wonders, resources
 - [ ] **Phase 8** — Frontend polish: lenses, City View, Advisors, Explorer, "?" panel
 - [ ] **Phase 9** — Verification (tests, spot checks, browser click-through)
@@ -89,3 +89,20 @@
    → save into `data/raw/viirs/`. Script 11 picks it up automatically.
 2. Open Supply Hub — https://opensupplyhub.org/facilities?countries=BD → Download (CSV)
    → save as `data/raw/opensupplyhub/facilities_BD.csv`. A loader script will be added when present.
+
+### Phase 6 (2026-11-28)
+- Cyclones (IBTrACS NI): 88 storms since 1960 within 150 km at ≥ 34 kt, 65 landfalls. Strongest near
+  Bangladesh: 1991 (127 kt), Sidr 2007, 1988, 1994 (115 kt), Mocha 2023 (110 kt), Giri 2010.
+  **Fix:** the 1970 Bhola cyclone was missing because IBTrACS has no IMD/WMO/USA wind for 1970;
+  added a fallback to other agency winds (coarse pre-1980 values — 1970 shows as 65 kt, an
+  underestimate inherent to the old records). Tracks drawn as coloured storm lines.
+- Floods (Copernicus/GloFAS RP100): most flood-prone districts Sirajganj 98%, Gopalganj 97%,
+  Jhalokati 96%, Manikganj 95%; least Bandarban 2%, Khagrachhari 4%. Riverine only (no storm surge).
+- Earthquakes (USGS): 859 M ≥ 4.5 since 1900 in the region; per-hex counts within 100 km.
+- GLIDE: 167 disaster events for the Disaster advisor.
+- Failed/unused: Global Flood Database (Earth Engine only), EM-DAT (login), NASA landslide
+  catalog (dead links).
+- Web: 4 new lenses (Floods, Cyclones + tracks with popups, Earthquakes, Elevation) → 18 lenses.
+- Tests: 4 hazard tests; 18/18 pass.
+- EOG night lights: sign-in page opened in the app browser for the user (they must sign in
+  themselves; Claude does not enter passwords).

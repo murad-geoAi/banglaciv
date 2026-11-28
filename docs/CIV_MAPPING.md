@@ -70,5 +70,13 @@ Thresholds live in `pipeline/90_assemble.py` and must match this table.
 City banner position: the official capital point when it lies inside the City Corporation polygon,
 else a point inside the polygon. Minor cities appear from zoom 7.2.
 
+## Barbarians / disasters
+| Layer | Rule | Source |
+|---|---|---|
+| Cyclone tracks ("barbarian raids") | IBTrACS storms since 1960 with any ≥ 34 kt fix within 150 km of Bangladesh; segments coloured by IMD category (CS 34–47 kt … Super ≥ 120 kt) | NOAA IBTrACS |
+| Cyclones lens | per hex: number of those storms whose ≥ 34 kt track passes within 100 km of the hex centre | NOAA IBTrACS |
+| Floods lens | per hex: share of land inundated in the modelled 1-in-100-year river flood | Copernicus EMS / GloFAS |
+| Earthquakes lens | per hex: M ≥ 4.5 epicentres within 100 km since 1900 | USGS |
+
 ## Civ districts, wonders, resources
 To be filled in Phase 7.
