@@ -1,0 +1,9 @@
+data/raw/
+data/interim/
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+web/dist/
+.claude/settings.local.json
