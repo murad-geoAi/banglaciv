@@ -33,3 +33,10 @@ out = INTERIM / "rivers"
 out.mkdir(parents=True, exist_ok=True)
 r.to_parquet(out / "rivers.parquet")
 print("kept:", len(r), "max discharge:", r.dis_av_cms.max())
+
+# per hex: largest mean discharge of any reach crossing it (used for Char rule)
+hx = hexes[["h3", "geometry"]]
+j = gpd.sjoin(hx, r[["dis_av_cms", "geometry"]], predicate="intersects")
+hd = j.groupby("h3").dis_av_cms.max().rename("river_dis_max").reset_index()
+hd.to_parquet(out / "hex_river.parquet")
+print("hexes crossed by river >= 2000 m3/s:", int((hd.river_dis_max >= 2000).sum()))

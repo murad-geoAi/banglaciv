@@ -2,7 +2,7 @@
 
 - [x] **Phase 1** — Harness files, repo, environment
 - [x] **Phase 2** — Boundaries + H3 grid + water/river tiles; first map in browser
-- [ ] **Phase 3** — Terrain: DEM, land cover, surface water → terrain classes
+- [x] **Phase 3** — Terrain: DEM, land cover, surface water → terrain classes
 - [ ] **Phase 4** — Population + census tables → cities
 - [ ] **Phase 5** — Economy + infrastructure (night lights, factories, power, ports, airports, universities)
 - [ ] **Phase 6** — Hazards (cyclones, floods)
@@ -28,3 +28,15 @@
 - First map renders in MapLibre with no console errors. Res 6 kept: looks right, ~5.8k polygons
   render smoothly. Web data: hexes 359 kB, rivers 859 kB, districts 215 kB (uncompressed).
 - Decision: no Vite/build step for now — plain ES scripts from CDN keep GitHub Pages trivial.
+
+### Phase 3 (2026-11-28)
+- Copernicus DEM GLO-90 (31 tiles) → elevation mean/max/p10 and slope mean/p90 per hex.
+- ESA WorldCover 2021 (5 tiles) → land-cover class shares per hex.
+- HydroRIVERS → per-hex max discharge, used to find the major rivers for the Char rule.
+- Terrain rules tuned against the data, with each change and its evidence written in
+  CIV_MAPPING.md. Final: grassland 2,301, hills 405, plains 267, river 263, marsh 256, mangrove 107,
+  forest 101, char 101; features: forested hills 394, floodplain 210, sandbar 7.
+- Map: painted terrain palette, procedural feature patterns (no external assets), legend, hover
+  readout. No console errors. Web hexes.json now 578 kB (uncompressed) — to slim down in Phase 8.
+- Known limits: Satkhira/Khulna shrimp-pond areas count as Marsh (they are wetland by the data);
+  Floodplain feature is sparse because most seasonal-water hexes became Marsh or Char first.

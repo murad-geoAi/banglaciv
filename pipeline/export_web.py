@@ -14,7 +14,9 @@ from common import INTERIM, PROCESSED, WEB_DATA
 WEB_DATA.mkdir(parents=True, exist_ok=True)
 
 h = pd.read_parquet(PROCESSED / "hexes.parquet")
-cols = ["h3", "terrain", "land_frac", "adm2_name", "adm3_name", "water_perm_frac", "water_seasonal_frac"]
+cols = ["h3", "terrain", "feature", "land_frac", "adm2_name", "adm3_name", "water_perm_frac",
+        "water_seasonal_frac", "elev_mean", "slope_mean", "lc_crop_frac", "lc_tree_frac",
+        "lc_built_frac", "lc_mangrove_frac"]
 cols = [c for c in cols if c in h.columns]
 out = {}
 for c in cols:

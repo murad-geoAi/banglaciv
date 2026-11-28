@@ -18,8 +18,9 @@ web:
 test:
 	mamba run -n banglaciv pytest -q tests
 
+PORT ?= 8000
 serve:
-	cd web && python3 -m http.server 8000
+	cd web && python3 -m http.server $(PORT)
 
 clean-processed:
 	rm -rf data/interim/* data/processed/*

@@ -7,13 +7,19 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
   html, body, #map { margin: 0; height: 100%; background: #1d3a4a; }
-  #hud { position: absolute; top: 10px; left: 10px; background: #f4ead5ee; padding: 8px 12px;
-         font: 14px system-ui, sans-serif; border-radius: 6px; max-width: 70vw; }
+  .panel { position: absolute; background: #f4ead5ee; font: 13px system-ui, sans-serif;
+           border-radius: 6px; color: #2b2111; box-shadow: 0 2px 8px #0005; }
+  #hud { top: 10px; left: 10px; right: 10px; padding: 8px 12px; max-width: 760px; }
+  #legend { bottom: 30px; left: 10px; padding: 8px 10px; line-height: 1.5; }
+  #legend .row { display: flex; align-items: center; gap: 6px; }
+  #legend .sw { width: 14px; height: 12px; border-radius: 2px; border: 1px solid #0003; }
+  @media (max-width: 600px) { #legend { font-size: 11px; } }
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div id="hud"><b>BanglaCiv</b> — phase 2 prototype. <span id="info">hover a hex</span></div>
+<div id="hud" class="panel"><b>BanglaCiv</b> — terrain prototype. <span id="info">Hover or tap a hex.</span></div>
+<div id="legend" class="panel"></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/h3-js@4.1.0/dist/h3-js.umd.js"></script>
 <script src="app.js"></script>
