@@ -89,3 +89,10 @@ aggregates to H3 hexes and/or districts/upazilas.
 - 2026-11-28: No Vite build step for now; vanilla JS + pinned CDN scripts (MapLibre 4.7.1,
   h3-js 4.1.0). Revisit only if the app outgrows a few files.
 - 2026-11-28: Outer ring = 4 H3 rings around land; sea vs foreign land via Natural Earth 10m.
+- 2026-11-28: Hex population = WorldPop 2022 100 m scaled per district to BBS Census 2022
+  district totals (dasymetric). COD-PS upazila totals rejected: unit lists/pcodes don't match COD-AB.
+- 2026-11-28: Dhaka North + South City Corporations shown as one capital city "Dhaka".
+  Minor cities (district HQs) show district urban population, labelled, since no town-level census
+  figure is in our sources.
+- 2026-11-28: District-level census lenses colour whole district polygons; hex-level lenses
+  (population) colour hexes. Classes are data quantiles (6 bins), missing = gray "no data".

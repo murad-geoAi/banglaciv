@@ -27,7 +27,8 @@ FOREST_HILL_TREE = 0.50    # feature: forested hills
 
 g = gpd.read_parquet(INTERIM / "grid" / "hexes.parquet")
 df = pd.DataFrame(g.drop(columns="geometry"))
-for path in ["rivers/hex_river.parquet", "water/hex_water.parquet", "dem/hex_dem.parquet", "landcover/hex_landcover.parquet"]:
+for path in ["rivers/hex_river.parquet", "water/hex_water.parquet", "dem/hex_dem.parquet",
+             "landcover/hex_landcover.parquet", "population/hex_pop.parquet"]:
     t = pd.read_parquet(INTERIM / path)
     df = df.merge(t.drop(columns=[c for c in ("n_px",) if c in t.columns]), on="h3", how="left")
 
@@ -70,6 +71,22 @@ feat[(terrain == "river") & near_major & (f("water_seasonal_frac") + f("lc_bare_
 df["feature"] = feat
 
 df.to_parquet(PROCESSED / "hexes.parquet")
+
+# ---- district table: census indicators + hex-derived aggregates ----
+census = pd.read_parquet(INTERIM / "census" / "district_census.parquet")
+adm2 = gpd.read_parquet(INTERIM / "boundaries" / "adm2.parquet")
+area = adm2.to_crs("EPSG:32646").area / 1e6
+dist = pd.DataFrame({"adm2_pcode": adm2.adm2_pcode, "adm2_name": adm2.adm2_name,
+                     "adm1_name": adm2.adm1_name, "area_km2": area.round(1)})
+dist = dist.merge(census, on="adm2_pcode", how="left")
+dist["pop_density_km2"] = dist.pop_total / dist.area_km2
+hx = df[df.in_bgd]
+agg = hx.groupby("adm2_pcode").agg(hexes=("h3", "size"), elev_mean=("elev_mean", "mean"),
+                                    crop_frac=("lc_crop_frac", "mean"), tree_frac=("lc_tree_frac", "mean"),
+                                    water_seasonal_frac=("water_seasonal_frac", "mean")).reset_index()
+dist = dist.merge(agg, on="adm2_pcode", how="left")
+dist.to_parquet(PROCESSED / "districts.parquet")
+print("districts:", len(dist), " hex pop total:", round(hx["pop"].sum()))
 print("terrain:", df.terrain.value_counts().to_dict())
 print("feature:", df.feature[df.feature != ""].value_counts().to_dict())
 for t in ["marsh", "char", "forest", "plains", "hills", "mangrove"]:

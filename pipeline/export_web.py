@@ -16,7 +16,7 @@ WEB_DATA.mkdir(parents=True, exist_ok=True)
 h = pd.read_parquet(PROCESSED / "hexes.parquet")
 cols = ["h3", "terrain", "feature", "land_frac", "adm2_name", "adm3_name", "water_perm_frac",
         "water_seasonal_frac", "elev_mean", "slope_mean", "lc_crop_frac", "lc_tree_frac",
-        "lc_built_frac", "lc_mangrove_frac"]
+        "lc_built_frac", "lc_mangrove_frac", "pop", "pop_density_km2", "adm2_pcode"]
 cols = [c for c in cols if c in h.columns]
 out = {}
 for c in cols:
@@ -31,9 +31,17 @@ r = gpd.read_parquet(INTERIM / "rivers" / "rivers.parquet")[["dis_av_cms", "ord_
 r["geometry"] = r.geometry.set_precision(0.0005)
 (WEB_DATA / "rivers.geojson").write_text(r.to_json(drop_id=True))
 
-d = gpd.read_parquet(INTERIM / "boundaries" / "adm2.parquet")[["adm2_pcode", "adm2_name", "adm1_name", "geometry"]]
+d = gpd.read_parquet(INTERIM / "boundaries" / "adm2.parquet")[["adm2_pcode", "geometry"]]
 d["geometry"] = d.to_crs(32646).geometry.simplify(400).to_crs(4326).set_precision(0.0005)
+dist = pd.read_parquet(PROCESSED / "districts.parquet")
+num = dist.select_dtypes("number").columns
+dist[num] = dist[num].round(3)
+d = d.merge(dist, on="adm2_pcode", how="left")
 (WEB_DATA / "districts.geojson").write_text(d.to_json(drop_id=True))
+
+c = pd.read_parquet(PROCESSED / "cities.parquet")
+c[["lat", "lng"]] = c[["lat", "lng"]].round(5)
+(WEB_DATA / "cities.json").write_text(c.to_json(orient="records"))
 
 for f in sorted(WEB_DATA.iterdir()):
     print(f"{f.name}: {f.stat().st_size/1e3:.0f} kB")

@@ -60,5 +60,15 @@ Thresholds live in `pipeline/90_assemble.py` and must match this table.
 | Culture | heritage sites + museums count | 0–5 |
 | Faith | places-of-worship density (OSM), data only | 0–5 by quantile |
 
-## Cities, districts, wonders, resources
-To be filled in Phase 4 and Phase 7.
+## Cities
+| Tier | Rule | Population shown | Count |
+|---|---|---|---|
+| Capital | Dhaka = Dhaka North + Dhaka South City Corporations (shown as one city) | sum of the two official City Corporation figures (10,278,882), with the breakdown | 1 |
+| Major city | the other 10 City Corporations (Chattogram, Gazipur, Narayanganj, Khulna, Rangpur, Mymensingh, Rajshahi, Sylhet, Cumilla, Barishal) | City Corporation population, BBS Census 2022 Table 2.7 | 10 |
+| Minor city | headquarters of the remaining 53 districts (COD-AB capitals layer) | **district urban population** (BBS Census 2022), labelled as such — our sources have no town-level census figure | 53 |
+
+City banner position: the official capital point when it lies inside the City Corporation polygon,
+else a point inside the polygon. Minor cities appear from zoom 7.2.
+
+## Civ districts, wonders, resources
+To be filled in Phase 7.

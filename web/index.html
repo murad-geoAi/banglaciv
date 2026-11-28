@@ -10,15 +10,29 @@
   .panel { position: absolute; background: #f4ead5ee; font: 13px system-ui, sans-serif;
            border-radius: 6px; color: #2b2111; box-shadow: 0 2px 8px #0005; }
   #hud { top: 10px; left: 10px; right: 10px; padding: 8px 12px; max-width: 760px; }
-  #legend { bottom: 30px; left: 10px; padding: 8px 10px; line-height: 1.5; }
+  #lenses { top: 64px; left: 10px; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; max-width: calc(100% - 32px); }
+  #lenses button { font: 12px system-ui, sans-serif; border: 1px solid #8a7550; background: #fbf5e6;
+                   color: #2b2111; border-radius: 14px; padding: 4px 10px; cursor: pointer; }
+  #lenses button.on { background: #2f5e3e; color: #fbf5e6; border-color: #2f5e3e; }
+  #legend { bottom: 30px; left: 10px; padding: 8px 10px; line-height: 1.5; max-width: 240px; }
   #legend .row { display: flex; align-items: center; gap: 6px; }
-  #legend .sw { width: 14px; height: 12px; border-radius: 2px; border: 1px solid #0003; }
-  @media (max-width: 600px) { #legend { font-size: 11px; } }
+  #legend .sw { width: 14px; height: 12px; border-radius: 2px; border: 1px solid #0003; flex: none; }
+  #legend .unit, #legend .src { font-size: 11px; color: #6b5a3a; }
+  .city { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+          font: 600 12px system-ui, sans-serif; color: #fbf5e6; background: #6b2d1fee; border: 1.5px solid #e8c77a;
+          border-radius: 4px; padding: 1px 6px; box-shadow: 0 1px 4px #0007; }
+  .city.capital { background: #8a1f1fee; font-size: 14px; }
+  .city .pop { background: #e8c77a; color: #3b2410; border-radius: 3px; padding: 0 4px; font-size: 11px; }
+  .city .star:empty { display: none; }
+  .city.minor { display: none; background: #4a3b2cdd; font-weight: 500; font-size: 11px; border-color: #b9a274; }
+  body.show-minor .city.minor { display: flex; }
+  @media (max-width: 600px) { #legend { font-size: 11px; } #lenses { top: 72px; } }
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div id="hud" class="panel"><b>BanglaCiv</b> — terrain prototype. <span id="info">Hover or tap a hex.</span></div>
+<div id="hud" class="panel"><b>BanglaCiv</b> — <span id="info">Hover or tap a hex; click a city.</span></div>
+<div id="lenses" class="panel"></div>
 <div id="legend" class="panel"></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/h3-js@4.1.0/dist/h3-js.umd.js"></script>

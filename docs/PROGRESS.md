@@ -3,7 +3,7 @@
 - [x] **Phase 1** — Harness files, repo, environment
 - [x] **Phase 2** — Boundaries + H3 grid + water/river tiles; first map in browser
 - [x] **Phase 3** — Terrain: DEM, land cover, surface water → terrain classes
-- [ ] **Phase 4** — Population + census tables → cities
+- [x] **Phase 4** — Population + census tables → cities
 - [ ] **Phase 5** — Economy + infrastructure (night lights, factories, power, ports, airports, universities)
 - [ ] **Phase 6** — Hazards (cyclones, floods)
 - [ ] **Phase 7** — Civ mapping: yields, districts, wonders, resources
@@ -40,3 +40,26 @@
   readout. No console errors. Web hexes.json now 578 kB (uncompressed) — to slim down in Phase 8.
 - Known limits: Satkhira/Khulna shrimp-pond areas count as Marsh (they are wetland by the data);
   Floodplain feature is sparse because most seasonal-water hexes became Marsh or Char first.
+
+### Phase 4 (2026-11-28)
+- BBS Census 2022 district dataset (HDX, CC0): 40 indicators extracted per district (population,
+  urban share, religion, literacy, jobs by sector, electricity, internet, mobile banking, housing,
+  water, toilets, remittance, household size).
+- **Found and fixed a source error**: in the HDX file the first column block is mis-aligned for 6
+  districts (Cumilla↔Cox's Bazar swapped; Chapainawabganj/Joypurhat/Naogaon/Natore rotated). Proof:
+  in those rows religion counts and urban+rural add up to a *different* total than Population_Total,
+  and the totals match other districts in the BBS PDF. Literacy and later sheets match the PDF
+  (≤ 0.23 points), so only the first block is wrong. The pipeline now takes population from
+  urban+rural and validates all 64 districts against BBS PDF Table A-1.1 (max diff 0.023%).
+- Hex population: WorldPop 2022 scaled to BBS district totals. Hex sum = 165,158,616 exactly.
+  Scaling factors 0.88 (Bandarban) – 1.02 (Shariatpur).
+- Cities: 12 City Corporation populations parsed from BBS report Table 2.7; Dhaka N+S combined
+  (10.28 M). 1 capital + 10 major + 53 minor = 64 cities.
+- UNFPA COD-PS evaluated and not used (unit/pcode mismatch, see DATA_LOG).
+- Web: lens bar (Terrain, Population, Literacy, Electricity, Internet, Urban share, Industry jobs),
+  quantile legends with "no data" class, city banners (minor cities from zoom 7.2), click a city for
+  a first info line. No console errors.
+- tests/test_population.py: 7 tests pass. `make all` rebuilds everything from raw in ~70 s.
+- Renumbered scripts so `make all` picks them up: 07_census, 08_population, 09_cities.
+- To do in Phase 8: banner collisions (Dhaka/Narayanganj overlap at country zoom), proper City View
+  panel, hexes.json size (713 kB).
