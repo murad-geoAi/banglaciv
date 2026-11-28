@@ -96,3 +96,8 @@ aggregates to H3 hexes and/or districts/upazilas.
   figure is in our sources.
 - 2026-11-28: District-level census lenses colour whole district polygons; hex-level lenses
   (population) colour hexes. Classes are data quantiles (6 bins), missing = gray "no data".
+- 2026-11-28: Count lenses (garments, factories, science, faith, power) use a separate "none" class
+  plus quantiles of the non-zero values, because most hexes are zero.
+- 2026-11-28: Night lights fall back to WorldPop's VIIRS 2016 copy until an EOG file is supplied;
+  garments use an OSM name-based proxy until Open Supply Hub data is supplied. Both are labelled.
+- 2026-11-28: Power plants = GPPD ∪ (OSM plants > 2 km from any GPPD plant).

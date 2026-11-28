@@ -25,6 +25,27 @@ const LENSES = [
   { id: 'pop', label: 'Population', level: 'hex', field: 'pop_density_km2', unit: 'people/km²',
     ramp: ['#fff3d6', '#fdd08a', '#f9a04b', '#e9672b', '#c13a1c', '#7d1d0f'], fmt: v => Math.round(v).toLocaleString(),
     source: 'WorldPop 2022 scaled to BBS Census 2022 district totals' },
+  { id: 'ntl', label: 'Night lights', level: 'hex', field: 'ntl_mean', unit: 'mean VIIRS radiance (nW/cm²/sr)',
+    ramp: ['#0b1026', '#232a5c', '#4b3f87', '#9a5d8f', '#e39a6b', '#ffe9a0'], fmt: v => v.toFixed(2),
+    source: 'VIIRS night lights (see ? panel for year/source)' },
+  { id: 'garments', label: 'Garments', level: 'hex', field: 'n_factory_garment', type: 'count', unit: 'garment/textile factories mapped in OSM',
+    ramp: ['#efe7d6', '#f3c7b8', '#e8907a', '#cf5a4a', '#a12f35', '#641a2a'], fmt: v => Math.round(v).toString(),
+    source: 'OpenStreetMap (factories named garment/apparel/knit/textile…) — partial proxy' },
+  { id: 'factories', label: 'Factories', level: 'hex', field: 'n_factories', type: 'count', unit: 'factories + industrial sites in OSM',
+    ramp: ['#efe7d6', '#d9cdb8', '#b8a07e', '#8f7454', '#664d34', '#3f2d1d'], fmt: v => Math.round(v).toString(),
+    source: 'OpenStreetMap' },
+  { id: 'science', label: 'Science', level: 'hex', field: 'n_science', type: 'count', unit: 'universities + colleges in OSM',
+    ramp: ['#efe7d6', '#cfe0ec', '#9cc3dd', '#5f9ccb', '#2f6fae', '#163f75'], fmt: v => Math.round(v).toString(),
+    source: 'OpenStreetMap' },
+  { id: 'faith', label: 'Faith', level: 'hex', field: 'worship_density', type: 'count', unit: 'places of worship per 10 km² (all religions)',
+    ramp: ['#f4efe4', '#e6dcc3', '#d2c39b', '#b9a370', '#987f4b', '#6d5a30'], fmt: v => v.toFixed(1),
+    source: 'OpenStreetMap — data only; OSM coverage varies by area' },
+  { id: 'power', label: 'Power', level: 'hex', field: 'power_mw', type: 'count', unit: 'power plant capacity (MW)',
+    ramp: ['#efe7d6', '#fbe3a1', '#f7c25c', '#ee9330', '#d1601d', '#94340f'], fmt: v => Math.round(v).toLocaleString(),
+    source: 'WRI Global Power Plant Database + OpenStreetMap' },
+  { id: 'roads', label: 'Roads', level: 'hex', field: 'km_roads', unit: 'km of national + regional roads per hex',
+    ramp: ['#f2ede3', '#ddd2bd', '#c2ae8b', '#9f875f', '#77603e', '#4b3a24'], fmt: v => v.toFixed(0),
+    source: 'OpenStreetMap' },
   { id: 'literacy', label: 'Literacy', level: 'district', field: 'literacy_7plus', unit: '% aged 7+',
     ramp: ['#f2e6c9', '#cfdca6', '#9fca85', '#68ad6d', '#3b8a5a', '#1d5f45'], fmt: v => v.toFixed(1) + '%',
     source: 'BBS Census 2022' },
@@ -51,6 +72,14 @@ function hexFeatures(cols) {
     const ring = h3.cellToBoundary(cols.h3[i], true);
     const props = {};
     for (const k of keys) props[k] = cols[k][i];
+    if (props.adm2_pcode != null) {  // Bangladesh hex: derived metrics
+      props.n_factories = (props.n_factory_garment ?? 0) + (props.n_factory_other ?? 0) + (props.n_industrial_area ?? 0);
+      props.n_science = (props.n_university ?? 0) + (props.n_college ?? 0);
+      const landKm2 = 36.1 * Math.max(props.land_frac ?? 1, 0.05);
+      props.worship_density = props.n_worship == null ? null : 10 * props.n_worship / landKm2;
+      props.km_roads = (props.km_road_national ?? 0) + (props.km_road_regional ?? 0);
+      if (props.power_mw == null) props.power_mw = 0;
+    }
     feats[i] = { type: 'Feature', id: i, properties: props, geometry: { type: 'Polygon', coordinates: [ring] } };
   }
   return { type: 'FeatureCollection', features: feats };
@@ -93,7 +122,33 @@ new ResizeObserver(() => map.resize()).observe(document.getElementById('map'));
 
 const dataP = Promise.all([
   loadJSON('data/hexes.json'), loadJSON('data/rivers.geojson'), loadJSON('data/districts.geojson'), loadJSON('data/cities.json'),
+  loadJSON('data/points.json'), loadJSON('data/transport.geojson'), loadJSON('data/meta.json'),
 ]);
+
+// ---- original map icons, drawn on canvas (no external assets) ----
+function icon(draw, size = 28) {
+  const r = window.devicePixelRatio > 1 ? 2 : 1;
+  const c = document.createElement('canvas'); c.width = c.height = size * r;
+  const x = c.getContext('2d'); x.scale(r, r);
+  x.fillStyle = '#fbf5e6'; x.strokeStyle = '#3b2410'; x.lineWidth = 1.5;
+  x.beginPath(); x.arc(size / 2, size / 2, size / 2 - 1.5, 0, 7); x.fill(); x.stroke();
+  draw(x, size);
+  return { img: x.getImageData(0, 0, size * r, size * r), ratio: r };
+}
+const ICONS = {
+  airport: icon((x, s) => { x.fillStyle = '#2f5e7e'; x.beginPath(); x.moveTo(s/2, 5); x.lineTo(s/2+2, s/2-1); x.lineTo(s-6, s/2+3);
+    x.lineTo(s-6, s/2+5); x.lineTo(s/2+2, s/2+3); x.lineTo(s/2+1.5, s-8); x.lineTo(s/2+4, s-6); x.lineTo(s/2+4, s-5);
+    x.lineTo(s/2-4, s-5); x.lineTo(s/2-4, s-6); x.lineTo(s/2-1.5, s-8); x.lineTo(s/2-2, s/2+3); x.lineTo(6, s/2+5);
+    x.lineTo(6, s/2+3); x.lineTo(s/2-2, s/2-1); x.closePath(); x.fill(); }),
+  port: icon((x, s) => { x.strokeStyle = '#1f4f7a'; x.lineWidth = 2.2; x.beginPath(); x.arc(s/2, 8.5, 2.5, 0, 7);
+    x.moveTo(s/2, 11); x.lineTo(s/2, s-6); x.moveTo(s/2-5, 13.5); x.lineTo(s/2+5, 13.5);
+    x.moveTo(7, s/2+2); x.quadraticCurveTo(8, s-6, s/2, s-6); x.quadraticCurveTo(s-8, s-6, s-7, s/2+2); x.stroke(); }),
+  power_plant: icon((x, s) => { x.fillStyle = '#d98a14'; x.beginPath(); x.moveTo(s/2+2, 5); x.lineTo(8, s/2+2);
+    x.lineTo(s/2, s/2+2); x.lineTo(s/2-2, s-5); x.lineTo(s-8, s/2-2); x.lineTo(s/2, s/2-2); x.closePath(); x.fill(); }),
+  university: icon((x, s) => { x.fillStyle = '#23457a'; x.beginPath(); x.moveTo(5, s/2-2); x.lineTo(s/2, 7);
+    x.lineTo(s-5, s/2-2); x.lineTo(s/2, s/2+3); x.closePath(); x.fill();
+    x.fillRect(s/2-6, s/2+1, 12, 5); x.fillRect(s-8, s/2-2, 1.5, 8); }),
+};
 
 const state = { lens: 'terrain', districts: null, cols: null };
 
@@ -131,8 +186,10 @@ function setLens(id) {
   map.setLayoutProperty('hex-feature', 'visibility', 'none');
   let breaks;
   if (lens.level === 'hex') {
-    const vals = state.cols[lens.field];
-    breaks = quantileBreaks(vals, lens.ramp.length);
+    const vals = state.hexes.features.filter(f => f.properties.adm2_pcode != null).map(f => f.properties[lens.field]);
+    breaks = lens.type === 'count'
+      ? [1e-9, ...quantileBreaks(vals.filter(v => v > 0), lens.ramp.length - 1)]
+      : quantileBreaks(vals, lens.ramp.length);
     map.setPaintProperty('hex-fill', 'fill-color', lensColorExpr(lens, breaks));
     map.setLayoutProperty('district-fill', 'visibility', 'none');
   } else {
@@ -146,7 +203,9 @@ function setLens(id) {
   legend.innerHTML = `<b>${lens.label}</b><div class="unit">${lens.unit}</div>` +
     lens.ramp.slice(0, edges.length).map((c, i) => {
       const lo = edges[i], hi = edges[i + 1];
-      const txt = lo == null ? `< ${lens.fmt(hi)}` : hi == null ? `≥ ${lens.fmt(lo)}` : `${lens.fmt(lo)} – ${lens.fmt(hi)}`;
+      let txt = lo == null ? `< ${lens.fmt(hi)}` : hi == null ? `≥ ${lens.fmt(lo)}` : `${lens.fmt(lo)} – ${lens.fmt(hi)}`;
+      if (lens.type === 'count' && i === 0) txt = 'none';
+      if (lens.type === 'count' && i === 1) txt = hi == null ? '> 0' : `> 0 – ${lens.fmt(hi)}`;
       return `<div class="row"><span class="sw" style="background:${c}"></span>${txt}</div>`;
     }).join('') + `<div class="row"><span class="sw" style="background:${NO_DATA}"></span>no data</div>` +
     `<div class="src">${lens.source}</div>`;
@@ -176,10 +235,13 @@ function showCity(c) {
 }
 
 map.on('load', async () => {
-  const [cols, rivers, districts, cities] = await dataP;
+  const [cols, rivers, districts, cities, points, transport, meta] = await dataP;
   state.cols = cols; state.districts = districts;
+  const ntlLens = LENSES.find(l => l.id === 'ntl');
+  ntlLens.source = meta.nightlights.source;
   for (const [k, img] of Object.entries(PATTERNS)) map.addImage(k, img);
-  map.addSource('hexes', { type: 'geojson', data: hexFeatures(cols) });
+  state.hexes = hexFeatures(cols);
+  map.addSource('hexes', { type: 'geojson', data: state.hexes });
   map.addSource('rivers', { type: 'geojson', data: rivers });
   map.addSource('districts', { type: 'geojson', data: districts });
 
@@ -196,6 +258,38 @@ map.on('load', async () => {
   }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
   map.addLayer({ id: 'districts', type: 'line', source: 'districts', paint: { 'line-color': '#3a2a14', 'line-width': 0.8, 'line-opacity': 0.45 } });
 
+  map.addSource('transport', { type: 'geojson', data: transport });
+  map.addLayer({ id: 'ferry', type: 'line', source: 'transport', filter: ['==', ['get', 'category'], 'ferry'],
+    paint: { 'line-color': '#e9f2f7', 'line-width': 1, 'line-dasharray': [1, 2], 'line-opacity': 0.8 }, minzoom: 7 });
+  map.addLayer({ id: 'roads', type: 'line', source: 'transport', filter: ['==', ['get', 'category'], 'road'],
+    paint: { 'line-color': '#7a3b1e', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 2.2], 'line-opacity': 0.75 } });
+  map.addLayer({ id: 'rail', type: 'line', source: 'transport', filter: ['==', ['get', 'category'], 'rail'],
+    paint: { 'line-color': '#2b2b2b', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 1.8], 'line-dasharray': [3, 2], 'line-opacity': 0.7 } });
+
+  for (const [k, v] of Object.entries(ICONS)) map.addImage('ic-' + k, v.img, { pixelRatio: v.ratio });
+  const ptsFC = { type: 'FeatureCollection', features: points
+    .filter(p => ICONS[p.category])
+    .map(p => ({ type: 'Feature', properties: p, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })) };
+  map.addSource('points', { type: 'geojson', data: ptsFC });
+  map.addLayer({ id: 'points', type: 'symbol', source: 'points',
+    filter: ['any',
+      ['in', ['get', 'category'], ['literal', ['airport', 'port']]],
+      ['all', ['==', ['get', 'category'], 'power_plant'], ['>=', ['coalesce', ['get', 'capacity_mw'], 0], 300]],
+      ['>=', ['zoom'], 8.5]],
+    layout: { 'icon-image': ['concat', 'ic-', ['get', 'category']], 'icon-allow-overlap': false,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 0.9],
+      'symbol-sort-key': ['match', ['get', 'category'], 'airport', 0, 'port', 1, 'power_plant', 2, 3] } });
+  map.on('click', 'points', (e) => {
+    const p = e.features[0].properties;
+    const extra = p.category === 'power_plant'
+      ? `${p.capacity_mw && p.capacity_mw !== 'null' ? Math.round(p.capacity_mw).toLocaleString() + ' MW' : 'capacity unknown'} · ${p.fuel ?? ''} · ${p.source}`
+      : p.category === 'airport' ? `${p.iata ?? ''}${p.international ? ' · international' : ''}` : p.category.replace('_', ' ');
+    new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat)
+      .setHTML(`<b>${p.name || '(unnamed)'}</b><br><small>${extra}</small>`).addTo(map);
+  });
+  map.on('mouseenter', 'points', () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave', 'points', () => map.getCanvas().style.cursor = '');
+
   const bar = document.getElementById('lenses');
   bar.innerHTML = LENSES.map(l => `<button data-id="${l.id}">${l.label}</button>`).join('');
   bar.addEventListener('click', e => { if (e.target.dataset.id) setLens(e.target.dataset.id); });
@@ -210,7 +304,10 @@ map.on('load', async () => {
     const where = p.adm3_name ? `${p.adm3_name}, ${p.adm2_name}` : '';
     const lens = LENSES.find(l => l.id === state.lens);
     let val = '';
-    if (lens.level === 'district') {
+    if (lens.level === 'hex' && p.adm2_pcode != null) {
+      const v = p[lens.field];
+      val = ` · ${lens.label}: ${v == null ? 'no data' : lens.fmt(v)}`;
+    } else if (lens.level === 'district') {
       const d = state.districts.features.find(x => x.properties.adm2_pcode === p.adm2_pcode)?.properties;
       if (d) val = ` · ${lens.label}: ${d[lens.field] == null ? 'no data' : lens.fmt(d[lens.field])}`;
     }

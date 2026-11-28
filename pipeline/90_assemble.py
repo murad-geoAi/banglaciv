@@ -28,7 +28,8 @@ FOREST_HILL_TREE = 0.50    # feature: forested hills
 g = gpd.read_parquet(INTERIM / "grid" / "hexes.parquet")
 df = pd.DataFrame(g.drop(columns="geometry"))
 for path in ["rivers/hex_river.parquet", "water/hex_water.parquet", "dem/hex_dem.parquet",
-             "landcover/hex_landcover.parquet", "population/hex_pop.parquet"]:
+             "landcover/hex_landcover.parquet", "population/hex_pop.parquet",
+             "nightlights/hex_ntl.parquet", "infra/hex_infra.parquet"]:
     t = pd.read_parquet(INTERIM / path)
     df = df.merge(t.drop(columns=[c for c in ("n_px",) if c in t.columns]), on="h3", how="left")
 
@@ -83,7 +84,11 @@ dist["pop_density_km2"] = dist.pop_total / dist.area_km2
 hx = df[df.in_bgd]
 agg = hx.groupby("adm2_pcode").agg(hexes=("h3", "size"), elev_mean=("elev_mean", "mean"),
                                     crop_frac=("lc_crop_frac", "mean"), tree_frac=("lc_tree_frac", "mean"),
-                                    water_seasonal_frac=("water_seasonal_frac", "mean")).reset_index()
+                                    water_seasonal_frac=("water_seasonal_frac", "mean"),
+                                    ntl_sum=("ntl_sum", "sum"), power_mw=("power_mw", "sum"),
+                                    industrial_km2=("industrial_km2", "sum"),
+                                    km_road_national=("km_road_national", "sum"), km_rail=("km_rail", "sum"),
+                                    **{c: (c, "sum") for c in hx.columns if c.startswith("n_")}).reset_index()
 dist = dist.merge(agg, on="adm2_pcode", how="left")
 dist.to_parquet(PROCESSED / "districts.parquet")
 print("districts:", len(dist), " hex pop total:", round(hx["pop"].sum()))

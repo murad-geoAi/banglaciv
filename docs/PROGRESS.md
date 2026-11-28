@@ -4,7 +4,7 @@
 - [x] **Phase 2** — Boundaries + H3 grid + water/river tiles; first map in browser
 - [x] **Phase 3** — Terrain: DEM, land cover, surface water → terrain classes
 - [x] **Phase 4** — Population + census tables → cities
-- [ ] **Phase 5** — Economy + infrastructure (night lights, factories, power, ports, airports, universities)
+- [x] **Phase 5** — Economy + infrastructure (night lights, factories, power, ports, airports, universities)
 - [ ] **Phase 6** — Hazards (cyclones, floods)
 - [ ] **Phase 7** — Civ mapping: yields, districts, wonders, resources
 - [ ] **Phase 8** — Frontend polish: lenses, City View, Advisors, Explorer, "?" panel
@@ -63,3 +63,29 @@
 - Renumbered scripts so `make all` picks them up: 07_census, 08_population, 09_cities.
 - To do in Phase 8: banner collisions (Dhaka/Narayanganj overlap at country zoom), proper City View
   panel, hexes.json size (713 kB).
+
+### Phase 5 (2026-11-28)
+- OSM (Geofabrik): one osmium filter + pyosmium pass (~10 s) → 43.8k POIs in 19 categories and
+  transport lines. Aggregated per hex (counts, industrial km², road/rail km).
+- Power: GPPD (57 plants, dated) + 93 OSM-only plants → 150 plants, 19.6 GW known capacity,
+  including Rooppur (nuclear, capacity not tagged in OSM → left unknown), Payra, Rampal.
+- Airports: OurAirports, 9 (3 international).
+- Night lights: EOG and Black Marble both need logins → using WorldPop's open VIIRS 2016 copy
+  (PARTIAL). Dhaka is the brightest district, then Chattogram, Gazipur.
+- Garments: Open Supply Hub needs a login → OSM factories whose name/tags say garment/apparel/knit/
+  textile as a labelled proxy (572). Top: Gazipur 186, Dhaka 175 (incl. Savar/Ashulia),
+  Chattogram 72, Narayanganj 47.
+- World Port Index 503 → ports from OSM.
+- Web: 7 new hex lenses (Night lights, Garments, Factories, Science, Faith, Power, Roads) — 14 total;
+  count lenses get a separate "none" class; roads/rail/ferry lines; original canvas-drawn icons for
+  airports, ports, power plants (≥ 300 MW at country zoom), universities (zoom ≥ 8.5), with popups.
+- tests/test_infra.py: 7 tests; 14/14 pass.
+- Known quirks: GPPD Ashuganj point falls in Kishoreganj; Faith lens reflects OSM mapping coverage
+  as much as real density (stated in the legend).
+
+**Manual downloads requested (sites need a free login):**
+1. EOG VIIRS annual night lights v2.2 — newest year folder under
+   https://eogdata.mines.edu/nighttime_light/annual/v22/ → file `VNL_*_global_*average_masked.dat.tif.gz`
+   → save into `data/raw/viirs/`. Script 11 picks it up automatically.
+2. Open Supply Hub — https://opensupplyhub.org/facilities?countries=BD → Download (CSV)
+   → save as `data/raw/opensupplyhub/facilities_BD.csv`. A loader script will be added when present.
