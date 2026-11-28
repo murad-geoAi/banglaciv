@@ -14,13 +14,15 @@ from common import INTERIM, PROCESSED, WEB_DATA
 WEB_DATA.mkdir(parents=True, exist_ok=True)
 
 h = pd.read_parquet(PROCESSED / "hexes.parquet")
+h = h.merge(pd.read_parquet(PROCESSED / "hex_civ.parquet"), on="h3", how="left")
 cols = ["h3", "terrain", "feature", "land_frac", "adm2_name", "adm3_name", "water_perm_frac",
         "water_seasonal_frac", "elev_mean", "slope_mean", "lc_crop_frac", "lc_tree_frac",
         "lc_built_frac", "lc_mangrove_frac", "pop", "pop_density_km2", "adm2_pcode",
         "ntl_mean", "ntl_sum", "n_factory_garment", "n_factory_other", "n_industrial_area", "industrial_km2",
         "n_university", "n_college", "n_school", "n_hospital", "n_worship", "n_heritage", "n_museum",
         "power_mw", "km_road_national", "km_road_regional", "km_rail",
-        "flood100_frac", "flood100_depth_mean", "cyclone_count", "cyclone_max_wind_kt", "quakes_100km"]
+        "flood100_frac", "flood100_depth_mean", "cyclone_count", "cyclone_max_wind_kt", "quakes_100km",
+        "food", "production", "gold", "science", "culture", "faith", "resource", "resource_source"]
 cols = [c for c in cols if c in h.columns]
 out = {}
 for c in cols:
@@ -45,6 +47,10 @@ d = d.merge(dist, on="adm2_pcode", how="left")
 
 c = pd.read_parquet(PROCESSED / "cities.parquet")
 c[["lat", "lng"]] = c[["lat", "lng"]].round(5)
+c = c.round(3)
+w = pd.read_parquet(PROCESSED / "wonders.parquet")
+w[["lon", "lat"]] = w[["lon", "lat"]].round(5)
+(WEB_DATA / "wonders.json").write_text(w.to_json(orient="records"))
 (WEB_DATA / "cities.json").write_text(c.to_json(orient="records"))
 
 pts = pd.read_parquet(INTERIM / "infra" / "points_for_web.parquet")

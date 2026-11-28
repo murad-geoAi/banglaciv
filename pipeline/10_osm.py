@@ -34,10 +34,16 @@ FILTERS = [
     "nwr/man_made=works,petroleum_well,mineshaft,adit", "nwr/building=industrial,factory",
     "nwr/industrial", "nwr/crop=tea", "nwr/produce=tea", "nwr/landuse=farmland,orchard,plantation",
     "nwr/harbour", "nwr/aeroway=aerodrome", "nwr/power=plant",
+    "nwr/boundary=protected_area,national_park", "nwr/leisure=nature_reserve",
+    "nwr/natural=beach,wetland,peak", "nwr/landuse=aquaculture", "nwr/government=legislative,parliament",
+    "nwr/tourism=hotel,resort,guest_house,motel,hostel",
     "w/highway=motorway,trunk,primary,secondary", "w/railway=rail", "w/route=ferry", "r/route=ferry",
 ]
-if not filtered.exists() or filtered.stat().st_mtime < pbf.stat().st_mtime:
+stamp = filtered.with_suffix(".filters.txt")  # re-filter when the filter list or the extract changes
+if (not filtered.exists() or filtered.stat().st_mtime < pbf.stat().st_mtime
+        or not stamp.exists() or stamp.read_text() != "\n".join(FILTERS)):
     subprocess.run([OSMIUM, "tags-filter", str(pbf), *FILTERS, "-o", str(filtered), "--overwrite"], check=True)
+    stamp.write_text("\n".join(FILTERS))
 
 GARMENT_RE = re.compile(r"garment|apparel|knit|textile|fashion|sweater|denim|dyeing|spinning|composite|"
                         r"rmg|wear|clothing|jeans|socks|tex\b|tex ltd|fabric", re.I)
@@ -47,6 +53,18 @@ TEA_RE = re.compile(r"tea (estate|garden)|\bt\.?e\.?\b", re.I)
 def categorize(t):
     """Return (category, subtype) for a tag dict, or None. First match wins."""
     g = t.get
+    if g("boundary") in ("protected_area", "national_park") or g("leisure") == "nature_reserve":
+        return "protected_area", g("protection_title") or g("protect_class") or ""
+    if g("government") in ("legislative", "parliament"):
+        return "legislature", g("government")
+    if g("natural") == "beach":
+        return "beach", g("surface") or ""
+    if g("natural") == "peak":
+        return "peak", ""
+    if g("natural") == "wetland":
+        return "wetland", g("wetland") or ""
+    if g("landuse") == "aquaculture":
+        return "aquaculture", g("produce") or g("aquaculture") or ""
     if g("power") == "plant":
         return "power_plant", g("plant:source") or g("generator:source") or ""
     if g("aeroway") == "aerodrome":
@@ -73,6 +91,8 @@ def categorize(t):
         return "worship", g("religion") or "unknown"
     if g("tourism") == "museum":
         return "museum", ""
+    if g("tourism") in ("hotel", "resort", "guest_house", "motel", "hostel"):
+        return "hotel", g("tourism")
     if g("historic") or g("heritage"):
         return "heritage", g("historic") or ("heritage" if g("heritage") else "")
     if g("landuse") == "military" or g("military"):
@@ -119,7 +139,8 @@ class H(osmium.SimpleHandler):
         geom = shapely.wkb.loads(geom_wkb, hex=True)
         pt = geom if geom.geom_type == "Point" else geom.representative_point()
         extra = {k: tags[k] for k in ("plant:output:electricity", "plant:method", "operator", "iata", "icao",
-                                      "denomination", "heritage", "wikidata", "wikipedia", "capacity")
+                                      "denomination", "heritage", "heritage:operator", "wikidata", "wikipedia",
+                                      "capacity", "protect_class", "protection_title", "ele", "historic")
                  if k in tags}
         self.pois.append({
             "category": c[0], "subtype": c[1], "name": tags.get("name:en") or tags.get("name") or "",

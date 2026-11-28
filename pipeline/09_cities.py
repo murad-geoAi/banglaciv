@@ -10,7 +10,7 @@
 - Minor cities have no town-level census figure in our sources, so they carry the district's
   urban population (BBS) and are labelled as such — never an invented town population.
 
-Output: data/processed/cities.parquet
+Output: data/interim/cities/cities.parquet (enriched into data/processed/cities.parquet by 91_civ.py)
 """
 import json
 import pathlib
@@ -86,6 +86,7 @@ df.loc[df.kind == "minor", "pop"] = df.loc[df.kind == "minor", "district_urban_p
 df["pop"] = df["pop"].astype("int64")
 df["h3"] = [h3.latlng_to_cell(la, ln, H3_RES) for la, ln in zip(df.lat, df.lng)]
 df = df.sort_values(["kind", "pop"], ascending=[True, False]).reset_index(drop=True)
-df.to_parquet(PROCESSED / "cities.parquet")
+(INTERIM / "cities").mkdir(parents=True, exist_ok=True)
+df.to_parquet(INTERIM / "cities" / "cities.parquet")
 print(df.kind.value_counts().to_dict())
 print(df[df.kind != "minor"][["name", "pop", "adm2_name"]].to_string())

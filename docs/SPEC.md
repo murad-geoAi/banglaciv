@@ -101,3 +101,9 @@ aggregates to H3 hexes and/or districts/upazilas.
 - 2026-11-28: Night lights fall back to WorldPop's VIIRS 2016 copy until an EOG file is supplied;
   garments use an OSM name-based proxy until Open Supply Hub data is supplied. Both are labelled.
 - 2026-11-28: Power plants = GPPD ∪ (OSM plants > 2 km from any GPPD plant).
+- 2026-11-28: Open Supply Hub dropped by user decision (login); OSM garment proxy stays.
+- 2026-11-28: Wikidata (CC0) is the source for official designations (World Heritage, Ramsar) and for
+  gas fields/mines, because UNESCO blocks scripts and WDPA has no direct download.
+- 2026-11-28: Lens set (19): Terrain, Population, Food, Production, Gold, Science, Culture, Faith,
+  Garments, Power, Floods, Cyclones, Earthquakes, Elevation, Literacy, Electricity, Internet,
+  Urban share, Industry jobs. Yield lenses use fixed 0–5 classes.

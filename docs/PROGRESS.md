@@ -6,7 +6,7 @@
 - [x] **Phase 4** — Population + census tables → cities
 - [x] **Phase 5** — Economy + infrastructure (night lights, factories, power, ports, airports, universities)
 - [x] **Phase 6** — Hazards (cyclones, floods)
-- [ ] **Phase 7** — Civ mapping: yields, districts, wonders, resources
+- [x] **Phase 7** — Civ mapping: yields, districts, wonders, resources
 - [ ] **Phase 8** — Frontend polish: lenses, City View, Advisors, Explorer, "?" panel
 - [ ] **Phase 9** — Verification (tests, spot checks, browser click-through)
 - [ ] **Phase 10** — Deploy to GitHub Pages, README, screenshots
@@ -106,3 +106,27 @@
 - Tests: 4 hazard tests; 18/18 pass.
 - EOG night lights: sign-in page opened in the app browser for the user (they must sign in
   themselves; Claude does not enter passwords).
+
+### Phase 7 (2026-11-28)
+- User decision: skip Open Supply Hub (login needed); keep OSM garment proxy. EOG night lights
+  still pending the user's email verification (script switches automatically when a file appears).
+- New sources: Wikidata (CC0) for World Heritage/Ramsar sites, gas fields, mines, beaches, islands;
+  more OSM tags (protected areas, beaches, wetlands, peaks, aquaculture, hotels, parliament).
+  UNESCO site blocks scripts (403) → not bypassed; WDPA has no direct download → OSM used.
+- `91_civ.py`: hex yields (Food, Production, Gold, Science, Culture, Faith), city yields over workable
+  tiles, 8 Civ district types by written rules, 7 nicknames, data-built taglines, 14 wonders,
+  8 resource types. All rules + resulting tables in CIV_MAPPING.md.
+- Rule fixes driven by the data (all documented): beach rule changed from "largest OSM polygon"
+  (Kutubdia) to "most hotels within 3 km" (Laboni Beach, Cox's Bazar); seaport wonder dropped
+  (OSM favoured half-built Matarbari); Bagerhat mis-flagged natural → natural test tightened;
+  taglines ranked across cities so rare yields don't dominate; rice threshold 90% → 85%.
+- Every wonder the brief named was selected by a rule: Padma Bridge, Jamuna Bridge, Rooppur,
+  National Parliament House, Paharpur, Bagerhat, Lalbagh Fort, Sundarbans, Tanguar Haor, Ratargul,
+  Cox's Bazar (Laboni Beach); plus Hakaluki Haor, Saka Haphong (1,052 m), Chhera Island.
+- Web: 6 yield lenses replace raw Factories/Science/Faith/Night-lights/Roads → 19 lenses; wonder
+  markers with rule+source popups; resource icons (zoom ≥ 7.3); city info shows nickname, districts,
+  tagline, yields. Pipeline order: 09_cities → interim; 91_civ writes processed/cities.parquet.
+- Tests: 8 Civ tests (Chattogram Harbor, Sundarbans mangrove, brief wonders, …); 26/26 pass.
+  `make all` ~83 s.
+- For Phase 8: resource icons can catch clicks meant for wonder labels; yield symbols in the hover
+  text are Unicode placeholders → replace with own SVGs; hexes.json 1.5 MB → slim.

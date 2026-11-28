@@ -50,15 +50,18 @@ Thresholds live in `pipeline/90_assemble.py` and must match this table.
 - **Plains**: flat hexes whose low ground is ≥ 30 m: Dinajpur, Thakurgaon, Nilphamari,
   Panchagarh, Lalmonirhat, Rangpur.
 
-## Yields
-| Yield | Metric | Scaling |
+## Yields (per hex, 0–5; computed in `pipeline/91_civ.py`)
+| Yield | Rule | Source |
 |---|---|---|
-| Food | cropland share (+ district rice production if available) | 0–5 by quantile |
-| Production | garment factories + industrial area + power capacity (MW) | 0–5 by quantile |
-| Gold | VIIRS night-light radiance sum | 0–5 by quantile |
-| Science | universities + research institutes count | 0–5 |
-| Culture | heritage sites + museums count | 0–5 |
-| Faith | places-of-worship density (OSM), data only | 0–5 by quantile |
+| Food | round(5 × cropland share) | ESA WorldCover |
+| Production | index = garment + other factories + industrial areas (OSM counts) + power MW / 100; 0 if none, else 1–5 by quintile of non-zero hexes | OSM, WRI GPPD |
+| Gold | night-light radiance (sum per hex), 0–5 by sextile; no data → gray | VIIRS |
+| Science | 3 × universities + colleges; 0 if none, else quintiles | OSM |
+| Culture | heritage sites + 2 × museums; 0 if none, else quintiles | OSM |
+| Faith | places of worship (all religions); 0 if none, else quintiles — data only, OSM coverage varies | OSM |
+
+**City yields** = sum of hex yields over its workable tiles: city hex + 1 ring (minor cities, 7 hexes) or
++ 2 rings (capital and City Corporations, 19 hexes), Bangladesh land only.
 
 ## Cities
 | Tier | Rule | Population shown | Count |
@@ -78,5 +81,72 @@ else a point inside the polygon. Minor cities appear from zoom 7.2.
 | Floods lens | per hex: share of land inundated in the modelled 1-in-100-year river flood | Copernicus EMS / GloFAS |
 | Earthquakes lens | per hex: M ≥ 4.5 epicentres within 100 km since 1900 | USGS |
 
-## Civ districts, wonders, resources
-To be filled in Phase 7.
+## Civ districts (a city can have several)
+| District | Rule | Source |
+|---|---|---|
+| Industrial Zone | district share of jobs in industry ≥ 1.5 × national share (location quotient) | BBS Census 2022 |
+| Campus | ≥ 5 universities in the city's tiles | OSM |
+| Encampment | ≥ 3 military sites / cantonment areas in the city's tiles | OSM |
+| Harbor | each named port (OSM) gives a Harbor to its nearest city within 60 km | OSM |
+| Aerodrome | each large/medium airport gives an Aerodrome to its nearest city within 25 km | OurAirports |
+| Commercial Hub | top 6 cities (~10%) by night-light radiance in their tiles | VIIRS |
+| Theater Square | top 6 cities by heritage sites or by museums in their tiles (if > 0) | OSM |
+| Holy Site | top 6 cities by places of worship in their tiles (all religions) | OSM |
+
+Counts: Encampment 12, Campus 10, Theater Square 9, Harbor 8, Aerodrome 8, Commercial Hub 6, Holy Site 6, Industrial Zone 4.
+
+## Nicknames
+The #1 city on each metric gets the label; one nickname per city, in priority order; the capital is
+skipped except for "City of Learning" (it already reads as the capital).
+The city tagline ("known for") = nickname · first 3 districts · the yield where the city ranks highest
+among the 64 cities (per tile).
+
+## Wonders (selected by rule — nothing hand-picked)
+| Wonder | Type | Rule | Source |
+|---|---|---|---|
+| Sompur Mohavihar | built | UNESCO World Heritage Site | Wikidata Q305044 (P1435 = World Heritage Site) |
+| Mosque City of Bagerhat | built | UNESCO World Heritage Site | Wikidata Q799893 (P1435 = World Heritage Site) |
+| Sundarbans Reserved Forest | natural | UNESCO World Heritage Site | Wikidata Q42725548 (P1435 = World Heritage Site) |
+| Hakaluki Haor | natural | Ramsar wetland of international importance | Wikidata Q3350278 (P1435 = Ramsar site) |
+| Tanguar haor | natural | Ramsar wetland of international importance | Wikidata Q7683165 (P1435 = Ramsar site) |
+| Laboni Beach | natural | Most-visited beach: Wikidata beach with the most hotels/resorts within 3 km (OSM) — 109 places to stay within 3 km | Wikidata Q101246708; OSM tourism=hotel/resort/guest_house |
+| Saka Haphong | natural | Highest named peak in OSM — 1052 m | OSM n2633862064 |
+| Chhera Island | natural | Southernmost island of Bangladesh (Wikidata islands) | Wikidata Q576816 |
+| Ratargul Swamp Forest | natural | Largest freshwater swamp (OSM wetland=swamp) | OSM w449462135 (1.40 km²) |
+| Padma Bridge | built | Longest bridges across a major river (OSM, river ≥ 5,000 m³/s) — 6.7 km over the river | OSM + HydroRIVERS |
+| Jamuna Multi-purpose Bridge | built | Longest bridges across a major river (OSM, river ≥ 5,000 m³/s) — 5.1 km over the river | OSM + HydroRIVERS |
+| Ruppur Nuclear Power Plant | built | Only nuclear power plant | OpenStreetMap |
+| National Parliament House | built | Seat of the national parliament (OSM government=parliament) | OSM w24448328 |
+| Lalbagh Fort | built | Largest fort/castle polygon in OSM | OSM r8665449 (31,234 m²) |
+
+| Nickname | City | Why |
+|---|---|---|
+| City of Learning | Dhaka | most universities in its tiles (OSM) |
+| Port City | Chattogram | nearest city to the largest port complex (most mapped port/harbour features, OSM) |
+| Garment Capital | Gazipur | most garment factories in its tiles (OSM) |
+| Power House | Narayanganj | most power-plant capacity in its tiles |
+| Flood Gate | Gaibandha | largest share of land flooded in a 100-year river flood |
+| Roof of Bangladesh | Khagrachhari | highest mean elevation of its tiles |
+| Storm Coast | Barguna | most cyclone tracks within 100 km (IBTrACS) |
+
+Wonder notes: Wikidata labels are used; if a label is not in English, the nearest named OSM heritage
+feature within 2 km gives the name (Paharpur → "Sompur Mohavihar"). A Ramsar site within 30 km of a
+World Heritage wonder is not repeated. A World Heritage Site is "natural" if its hex is mangrove/forest/
+marsh or a mangrove hex is within 2 hexes. Cox's Bazar's beach is not one continuous polygon in OSM, so
+"largest beach polygon" first picked Kutubdia; the rule was changed to a tourism measure (hotels within
+3 km of each Wikidata beach), which picks Laboni Beach in Cox's Bazar. A "largest seaport" wonder was
+dropped: OSM areas favoured the half-built Matarbari port and no cargo data is available.
+
+## Resources (one per hex, first match in this order)
+| Resource | Rule | Source | Hexes |
+|---|---|---|---|
+| Natural gas | hex contains a Wikidata natural gas field | Wikidata | 14 |
+| Coal | hex contains a Wikidata mine named coal (Barapukuria) | Wikidata | 1 |
+| Stone | OSM mine named "rock"/"stone" (Maddhapara hard rock) | OSM | 1 |
+| Tea | Wikidata tea garden or OSM tea estate | Wikidata, OSM (sparse) | 5 |
+| Shrimp & fish farms | OSM aquaculture ponds ≥ 0.1 km² in hex | OSM | 26 |
+| Garments | ≥ 3 OSM garment/textile factories in hex | OSM | 42 |
+| Hilsa (big rivers) | river hex on a channel with mean discharge ≥ 5,000 m³/s — habitat proxy, not catch data | HydroRIVERS, JRC | 17 |
+| Rice paddies | Grassland/Plains/Char hex with cropland ≥ 85% | WorldCover | 44 |
+| Jute | not shown — no open spatial jute data found | — | 0 |
+

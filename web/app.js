@@ -25,27 +25,24 @@ const LENSES = [
   { id: 'pop', label: 'Population', level: 'hex', field: 'pop_density_km2', unit: 'people/km²',
     ramp: ['#fff3d6', '#fdd08a', '#f9a04b', '#e9672b', '#c13a1c', '#7d1d0f'], fmt: v => Math.round(v).toLocaleString(),
     source: 'WorldPop 2022 scaled to BBS Census 2022 district totals' },
-  { id: 'ntl', label: 'Night lights', level: 'hex', field: 'ntl_mean', unit: 'mean VIIRS radiance (nW/cm²/sr)',
-    ramp: ['#0b1026', '#232a5c', '#4b3f87', '#9a5d8f', '#e39a6b', '#ffe9a0'], fmt: v => v.toFixed(2),
-    source: 'VIIRS night lights (see ? panel for year/source)' },
+  { id: 'food', label: 'Food', level: 'hex', field: 'food', type: 'yield', fmt: v => String(v), unit: 'Food yield = round(5 × cropland share)',
+    ramp: ['#f3eadb', '#e4e9b8', '#c6dc86', '#9cc65a', '#6aa63c', '#3f7f27'], source: 'ESA WorldCover cropland' },
+  { id: 'production', label: 'Production', level: 'hex', field: 'production', type: 'yield', fmt: v => String(v), unit: 'Production yield: factories + industrial sites + power MW/100, quintiles',
+    ramp: ['#f3eadb', '#e8d2bd', '#d3a98a', '#b77c5c', '#8f543a', '#5e321f'], source: 'OpenStreetMap + WRI GPPD' },
+  { id: 'gold', label: 'Gold', level: 'hex', field: 'gold', type: 'yield', fmt: v => String(v), unit: 'Gold yield: night-light radiance, sextiles',
+    ramp: ['#1b1f3a', '#3b3f6e', '#6b5d8a', '#b0876f', '#e2b45a', '#ffe08a'], source: 'VIIRS night lights' },
+  { id: 'science', label: 'Science', level: 'hex', field: 'science', type: 'yield', fmt: v => String(v), unit: 'Science yield: 3 × universities + colleges, quintiles',
+    ramp: ['#f3eadb', '#d7e3ee', '#a9c6e0', '#719fcb', '#3f74ad', '#1c477b'], source: 'OpenStreetMap' },
+  { id: 'culture', label: 'Culture', level: 'hex', field: 'culture', type: 'yield', fmt: v => String(v), unit: 'Culture yield: heritage sites + 2 × museums, quintiles',
+    ramp: ['#f3eadb', '#ead3e6', '#d4a6cf', '#b277b4', '#8a4b93', '#5c2a68'], source: 'OpenStreetMap' },
+  { id: 'faith', label: 'Faith', level: 'hex', field: 'faith', type: 'yield', fmt: v => String(v), unit: 'Faith yield: places of worship (all religions), quintiles — data only',
+    ramp: ['#f3eadb', '#ece0c2', '#dcc794', '#c4a865', '#9f8240', '#6f5a28'], source: 'OpenStreetMap (coverage varies)' },
   { id: 'garments', label: 'Garments', level: 'hex', field: 'n_factory_garment', type: 'count', unit: 'garment/textile factories mapped in OSM',
     ramp: ['#efe7d6', '#f3c7b8', '#e8907a', '#cf5a4a', '#a12f35', '#641a2a'], fmt: v => Math.round(v).toString(),
     source: 'OpenStreetMap (factories named garment/apparel/knit/textile…) — partial proxy' },
-  { id: 'factories', label: 'Factories', level: 'hex', field: 'n_factories', type: 'count', unit: 'factories + industrial sites in OSM',
-    ramp: ['#efe7d6', '#d9cdb8', '#b8a07e', '#8f7454', '#664d34', '#3f2d1d'], fmt: v => Math.round(v).toString(),
-    source: 'OpenStreetMap' },
-  { id: 'science', label: 'Science', level: 'hex', field: 'n_science', type: 'count', unit: 'universities + colleges in OSM',
-    ramp: ['#efe7d6', '#cfe0ec', '#9cc3dd', '#5f9ccb', '#2f6fae', '#163f75'], fmt: v => Math.round(v).toString(),
-    source: 'OpenStreetMap' },
-  { id: 'faith', label: 'Faith', level: 'hex', field: 'worship_density', type: 'count', unit: 'places of worship per 10 km² (all religions)',
-    ramp: ['#f4efe4', '#e6dcc3', '#d2c39b', '#b9a370', '#987f4b', '#6d5a30'], fmt: v => v.toFixed(1),
-    source: 'OpenStreetMap — data only; OSM coverage varies by area' },
   { id: 'power', label: 'Power', level: 'hex', field: 'power_mw', type: 'count', unit: 'power plant capacity (MW)',
     ramp: ['#efe7d6', '#fbe3a1', '#f7c25c', '#ee9330', '#d1601d', '#94340f'], fmt: v => Math.round(v).toLocaleString(),
     source: 'WRI Global Power Plant Database + OpenStreetMap' },
-  { id: 'roads', label: 'Roads', level: 'hex', field: 'km_roads', unit: 'km of national + regional roads per hex',
-    ramp: ['#f2ede3', '#ddd2bd', '#c2ae8b', '#9f875f', '#77603e', '#4b3a24'], fmt: v => v.toFixed(0),
-    source: 'OpenStreetMap' },
   { id: 'floods', label: 'Floods', level: 'hex', field: 'flood100_frac', type: 'count', unit: 'share of land flooded in a 1-in-100-year river flood',
     ramp: ['#f5f1e6', '#d4e6ee', '#9fcbe0', '#5fa6cf', '#2c78b3', '#123f7a'], fmt: v => Math.round(v * 100) + '%',
     source: 'Copernicus EMS / GloFAS river flood hazard maps v2.1 (modelled)' },
@@ -135,8 +132,35 @@ new ResizeObserver(() => map.resize()).observe(document.getElementById('map'));
 const dataP = Promise.all([
   loadJSON('data/hexes.json'), loadJSON('data/rivers.geojson'), loadJSON('data/districts.geojson'), loadJSON('data/cities.json'),
   loadJSON('data/points.json'), loadJSON('data/transport.geojson'), loadJSON('data/meta.json'),
-  loadJSON('data/cyclones.geojson'),
+  loadJSON('data/cyclones.geojson'), loadJSON('data/wonders.json'),
 ]);
+
+// resource icons (original, canvas-drawn)
+const RES_STYLE = {
+  'Natural gas': ['#e8f1ff', '#2f6fb3', 'flame'], 'Coal': ['#e9e6e1', '#2b2b2b', 'rock'], 'Stone': ['#ece8e2', '#6d6a63', 'rock'],
+  'Tea': ['#eaf6e3', '#2f7d32', 'leaf'], 'Shrimp & fish farms': ['#fff0ea', '#d0603c', 'fish'],
+  'Garments': ['#fbeef3', '#a12f5e', 'shirt'], 'Hilsa (big rivers)': ['#e7f3fb', '#2a6ea6', 'fish'], 'Rice paddies': ['#f6f3dc', '#8a8a1e', 'grain'],
+};
+function resIcon(bg, fg, kind, size = 22) {
+  const r = window.devicePixelRatio > 1 ? 2 : 1;
+  const c = document.createElement('canvas'); c.width = c.height = size * r;
+  const x = c.getContext('2d'); x.scale(r, r);
+  x.fillStyle = bg; x.strokeStyle = fg; x.lineWidth = 1.5;
+  x.beginPath(); x.moveTo(size / 2, 1.5); x.lineTo(size - 1.5, size / 2); x.lineTo(size / 2, size - 1.5); x.lineTo(1.5, size / 2); x.closePath();
+  x.fill(); x.stroke(); x.fillStyle = fg; x.strokeStyle = fg; const m = size / 2;
+  if (kind === 'flame') { x.beginPath(); x.moveTo(m, m - 6); x.quadraticCurveTo(m + 6, m, m, m + 5); x.quadraticCurveTo(m - 6, m, m, m - 6); x.fill(); }
+  if (kind === 'rock') { x.beginPath(); x.moveTo(m - 5, m + 3); x.lineTo(m - 2, m - 4); x.lineTo(m + 4, m - 2); x.lineTo(m + 5, m + 3); x.closePath(); x.fill(); }
+  if (kind === 'leaf') { x.beginPath(); x.ellipse(m, m, 3, 6, 0.6, 0, 7); x.fill(); }
+  if (kind === 'fish') { x.beginPath(); x.ellipse(m - 1, m, 5, 2.6, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(m + 3, m); x.lineTo(m + 6, m - 3); x.lineTo(m + 6, m + 3); x.fill(); }
+  if (kind === 'shirt') { x.fillRect(m - 3, m - 3, 6, 7); x.fillRect(m - 6, m - 3, 3, 3); x.fillRect(m + 3, m - 3, 3, 3); }
+  if (kind === 'grain') { x.lineWidth = 1.4; x.beginPath(); x.moveTo(m, m + 6); x.lineTo(m, m - 5); x.stroke();
+    for (const dy of [-4, -1, 2]) { x.beginPath(); x.ellipse(m - 2, m + dy, 1.6, 1, -0.6, 0, 7); x.fill(); x.beginPath(); x.ellipse(m + 2, m + dy, 1.6, 1, 0.6, 0, 7); x.fill(); } }
+  return { img: x.getImageData(0, 0, size * r, size * r), ratio: r };
+}
+const WONDER_SVG = {
+  natural: '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#2f5e3e" stroke="#e8c77a" stroke-width="1.5"/><path d="M4 17 L9.5 9 L12.5 13 L15 10 L20 17 Z" fill="#e8c77a"/></svg>',
+  built: '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#7a3b1e" stroke="#e8c77a" stroke-width="1.5"/><path d="M6 9 L12 5 L18 9 Z M7 10h10v1.2H7z M8 11.5h1.6v5H8z M11.2 11.5h1.6v5h-1.6z M14.4 11.5H16v5h-1.6z M6.5 17h11v1.4h-11z" fill="#e8c77a"/></svg>',
+};
 const CYCLONE_COLORS = ['match', ['get', 'category'],
   'Super Cyclonic Storm', '#ff2d6f', 'Extremely Severe Cyclonic Storm', '#ff5a3c', 'Very Severe Cyclonic Storm', '#ff9a3c',
   'Severe Cyclonic Storm', '#ffd04a', 'Cyclonic Storm', '#fff59a', '#d8d8d8'];
@@ -204,7 +228,7 @@ function setLens(id) {
   let breaks;
   if (lens.level === 'hex') {
     const vals = state.hexes.features.filter(f => f.properties.adm2_pcode != null).map(f => f.properties[lens.field]);
-    breaks = lens.type === 'count'
+    breaks = lens.type === 'yield' ? [0.5, 1.5, 2.5, 3.5, 4.5] : lens.type === 'count'
       ? [1e-9, ...quantileBreaks(vals.filter(v => v > 0), lens.ramp.length - 1)]
       : quantileBreaks(vals, lens.ramp.length);
     map.setPaintProperty('hex-fill', 'fill-color', lensColorExpr(lens, breaks));
@@ -221,6 +245,7 @@ function setLens(id) {
     lens.ramp.slice(0, edges.length).map((c, i) => {
       const lo = edges[i], hi = edges[i + 1];
       let txt = lo == null ? `< ${lens.fmt(hi)}` : hi == null ? `≥ ${lens.fmt(lo)}` : `${lens.fmt(lo)} – ${lens.fmt(hi)}`;
+      if (lens.type === 'yield') txt = `${i}`;
       if (lens.type === 'count' && i === 0) txt = 'none';
       if (lens.type === 'count' && i === 1) txt = hi == null ? '> 0' : `> 0 – ${lens.fmt(hi)}`;
       return `<div class="row"><span class="sw" style="background:${c}"></span>${txt}</div>`;
@@ -244,18 +269,19 @@ function addCities(cities) {
 
 function showCity(c) {
   const d = state.districts.features.find(f => f.properties.adm2_pcode === c.adm2_pcode)?.properties ?? {};
+  const ds = JSON.parse(c.districts || '[]').map(x => x.name).join(', ');
   const parts = c.parts ? Object.entries(JSON.parse(c.parts)).map(([k, v]) => `${k}: ${v.toLocaleString()}`).join(' · ') : '';
   document.getElementById('info').innerHTML =
-    `<b>${c.name}</b> (${c.kind}) — ${c.pop.toLocaleString()} <small>${c.pop_label}</small>${parts ? '<br><small>' + parts + '</small>' : ''}` +
+    `<b>${c.name}</b>${c.nickname ? ' “' + c.nickname + '”' : ''} (${c.kind}) — ${c.pop.toLocaleString()} <small>${c.pop_label}</small>${parts ? '<br><small>' + parts + '</small>' : ''}` +
+    `<br><small>Known for: ${c.tagline} · Yields 🌾${c.food} ⚙${c.production} ◉${c.gold} ⚗${c.science} ♪${c.culture} ✦${c.faith}${ds ? ' · Districts: ' + ds : ''}</small>` +
     `<br><small>${c.adm2_name} district: ${d.pop_total?.toLocaleString()} people · literacy ${d.literacy_7plus}% · ` +
     `grid electricity ${d.elec_grid_pct}% · internet ${d.internet_15plus_pct}% · industry jobs ${d.emp_industry_pct?.toFixed(1)}%</small>`;
 }
 
 map.on('load', async () => {
-  const [cols, rivers, districts, cities, points, transport, meta, cyclones] = await dataP;
+  const [cols, rivers, districts, cities, points, transport, meta, cyclones, wonders] = await dataP;
   state.cols = cols; state.districts = districts;
-  const ntlLens = LENSES.find(l => l.id === 'ntl');
-  ntlLens.source = meta.nightlights.source;
+  LENSES.find(l => l.id === 'gold').source = 'Night lights: ' + meta.nightlights.source;
   for (const [k, img] of Object.entries(PATTERNS)) map.addImage(k, img);
   state.hexes = hexFeatures(cols);
   map.addSource('hexes', { type: 'geojson', data: state.hexes });
@@ -314,6 +340,29 @@ map.on('load', async () => {
     new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat)
       .setHTML(`<b>${p.name || '(unnamed)'}</b><br><small>${extra}</small>`).addTo(map);
   });
+  for (const [k, [bg, fg, kind]] of Object.entries(RES_STYLE)) { const ic = resIcon(bg, fg, kind); map.addImage('res-' + k, ic.img, { pixelRatio: ic.ratio }); }
+  const resFC = { type: 'FeatureCollection', features: state.hexes.features.filter(f => f.properties.resource)
+    .map(f => ({ type: 'Feature', properties: { resource: f.properties.resource, src: f.properties.resource_source },
+      geometry: { type: 'Point', coordinates: h3.cellToLatLng(f.properties.h3).reverse() } })) };
+  map.addSource('resources', { type: 'geojson', data: resFC });
+  map.addLayer({ id: 'resources', type: 'symbol', source: 'resources', minzoom: 7.3,
+    layout: { 'icon-image': ['concat', 'res-', ['get', 'resource']], 'icon-allow-overlap': true,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 7.3, 0.7, 10, 1] } });
+  map.on('click', 'resources', (e) => {
+    const p = e.features[0].properties;
+    new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<b>Resource: ${p.resource}</b><br><small>${p.src}</small>`).addTo(map);
+  });
+  for (const w of wonders) {
+    const el = document.createElement('div');
+    el.className = 'wonder ' + w.kind;
+    el.innerHTML = WONDER_SVG[w.kind] + `<span class="wn">${w.name}</span>`;
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      new maplibregl.Popup({ closeButton: true, offset: 14 }).setLngLat([w.lon, w.lat])
+        .setHTML(`<b>${w.name}</b> <small>(${w.kind} wonder)</small><br><small><b>Rule:</b> ${w.rule}${w.detail ? ' — ' + w.detail : ''}<br><b>Source:</b> ${w.source}</small>`).addTo(map);
+    });
+    new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([w.lon, w.lat]).addTo(map);
+  }
   map.on('mouseenter', 'points', () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', 'points', () => map.getCanvas().style.cursor = '');
 
@@ -333,14 +382,16 @@ map.on('load', async () => {
     let val = '';
     if (lens.level === 'hex' && p.adm2_pcode != null) {
       const v = p[lens.field];
-      val = ` · ${lens.label}: ${v == null ? 'no data' : lens.fmt(v)}`;
+      val = ` · ${lens.label}: ${v == null ? 'no data' : lens.fmt ? lens.fmt(v) : v}`;
     } else if (lens.level === 'district') {
       const d = state.districts.features.find(x => x.properties.adm2_pcode === p.adm2_pcode)?.properties;
       if (d) val = ` · ${lens.label}: ${d[lens.field] == null ? 'no data' : lens.fmt(d[lens.field])}`;
     }
+    const yields = p.food != null ? ` · 🌾${p.food} ⚙${p.production} ◉${p.gold} ⚗${p.science} ♪${p.culture} ✦${p.faith}` : '';
+    const res = p.resource ? ` · resource: ${p.resource}` : '';
     const stats = p.elev_mean != null
       ? ` · ${p.pop != null ? Math.round(p.pop).toLocaleString() + ' people' : ''} · elev ${Math.round(p.elev_mean)} m · crop ${pct(p.lc_crop_frac)} · seasonal water ${pct(p.water_seasonal_frac)}`
       : '';
-    document.getElementById('info').textContent = `${t}${f}${where ? ' — ' + where : ''}${val}${stats}`;
+    document.getElementById('info').textContent = `${t}${f}${where ? ' — ' + where : ''}${val}${yields}${res}${stats}`;
   });
 });

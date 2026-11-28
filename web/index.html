@@ -26,6 +26,10 @@
   .city .star:empty { display: none; }
   .city.minor { display: none; background: #4a3b2cdd; font-weight: 500; font-size: 11px; border-color: #b9a274; }
   body.show-minor .city.minor { display: flex; }
+  .wonder { display: flex; align-items: center; gap: 3px; cursor: pointer; }
+  .wonder .wn { display: none; font: 600 11px system-ui, sans-serif; color: #fbf5e6; background: #2b2111cc;
+                padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
+  body.show-minor .wonder .wn { display: inline; }
   @media (max-width: 600px) { #legend { font-size: 11px; } #lenses { top: 72px; } }
 </style>
 </head>
