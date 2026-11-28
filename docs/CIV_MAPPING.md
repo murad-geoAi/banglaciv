@@ -7,8 +7,13 @@ tuned once the data is in, and any change is recorded here with the reason.
 | Order | Terrain | Rule | Source |
 |---|---|---|---|
 | 1 | Ocean | hex outside land boundary, > 1 hex from coast | COD-AB boundary |
-| 2 | Coast | hex outside land boundary, adjacent to land | COD-AB boundary |
-| 3 | River / Lake | permanent water (JRC occurrence ≥ 75%) covers ≥ 50% of hex *(draft)* | JRC GSW |
+| 2 | Coast | sea hex adjacent to a Bangladesh hex, or a Bangladesh hex < 35% land | COD-AB boundary |
+| 2b | Foreign | hex outside Bangladesh that is ≥ 50% land in Natural Earth 10m | Natural Earth |
+
+*River threshold history:* started at 50% (212 hexes) — the braided Jamuna/Padma channels showed as
+broken dots because a res-6 hex (~6.5 km across) is rarely half-covered by a braided channel.
+Lowered to 35% (323 hexes) on 2026-11-28.
+| 3 | River / Lake | permanent water (JRC 2021 seasonality = 12 months) covers ≥ 35% of hex | JRC GSW |
 | 4 | Mangrove | WorldCover "Mangroves" ≥ 30% of hex *(draft)* | ESA WorldCover |
 | 5 | Hills | mean elevation ≥ 60 m or mean slope ≥ 5° *(draft)* | Copernicus DEM |
 | 6 | Marsh | WorldCover "Herbaceous wetland" + seasonal water ≥ 40% *(draft)* | WorldCover, JRC |

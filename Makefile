@@ -1,6 +1,6 @@
 # BanglaCiv pipeline: raw downloads -> processed tables used by web/
 # Usage: make all   (requires conda env `banglaciv`)
-PY ?= mamba run -n banglaciv python -I
+PY ?= mamba run -n banglaciv python
 
 SCRIPTS := $(sort $(wildcard pipeline/[0-9][0-9]_*.py))
 

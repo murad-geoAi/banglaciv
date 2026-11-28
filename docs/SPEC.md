@@ -56,7 +56,7 @@ aggregates to H3 hexes and/or districts/upazilas.
 
 ## 4. Web app
 - Static site in `web/`, deployable to GitHub Pages. Stack: **MapLibre GL JS** (no API key; no
-  basemap tiles required — the hex layer *is* the map), vanilla JS + Vite for build.
+  basemap tiles required — the hex layer *is* the map), vanilla JS, no build step.
 - Data: compact GeoJSON/JSON (hex geometry generated client-side from H3 index with h3-js to keep
   payloads small).
 - Features:
@@ -84,3 +84,8 @@ aggregates to H3 hexes and/or districts/upazilas.
 - 2026-11-28: H3 res 6 chosen as starting resolution (per brief).
 - 2026-11-28: MapLibre GL JS chosen over deck.gl: lighter, no key, good mobile perf, enough for
   ~5k polygons.
+- 2026-11-28: After first render, H3 res 6 confirmed (4,072 land hexes; rivers legible as hex
+  chains; renders smoothly). No change to res 5/7.
+- 2026-11-28: No Vite build step for now; vanilla JS + pinned CDN scripts (MapLibre 4.7.1,
+  h3-js 4.1.0). Revisit only if the app outgrows a few files.
+- 2026-11-28: Outer ring = 4 H3 rings around land; sea vs foreign land via Natural Earth 10m.
