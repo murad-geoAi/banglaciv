@@ -1,0 +1,140 @@
+{
+ "economic": {
+  "title": "Economic Advisor",
+  "facts": [
+   {
+    "text": "Dhaka, Chattogram and Gazipur give off 24% of the country's night-time light, with 18% of its people.",
+    "source": "VIIRS night lights; BBS Census 2022"
+   },
+   {
+    "text": "In Gazipur, 62% of workers are in industry, against 18% nationally.",
+    "source": "BBS Census 2022"
+   },
+   {
+    "text": "Gazipur, Dhaka and Narayanganj hold 71% of the garment and textile factories mapped in OpenStreetMap.",
+    "source": "OpenStreetMap (partial factory coverage)"
+   },
+   {
+    "text": "Feni has the highest share of households receiving money from abroad: 33%.",
+    "source": "BBS Census 2022"
+   }
+  ]
+ },
+ "science": {
+  "title": "Science Advisor",
+  "facts": [
+   {
+    "text": "Dhaka district alone has 124 of the 317 universities mapped in OpenStreetMap.",
+    "source": "OpenStreetMap"
+   },
+   {
+    "text": "Literacy (age 7+) ranges from 85.5% in Pirojpur to 61.7% in Jamalpur.",
+    "source": "BBS Census 2022"
+   },
+   {
+    "text": "61% of adults use the internet in Dhaka, but only 18% in Panchagarh.",
+    "source": "BBS Census 2022"
+   },
+   {
+    "text": "In 4 of 64 districts women's literacy is higher than men's; the biggest lead is in Chapainababganj (2.2 points).",
+    "source": "BBS Census 2022"
+   }
+  ]
+ },
+ "culture": {
+  "title": "Culture Advisor",
+  "facts": [
+   {
+    "text": "Bangladesh has 3 UNESCO World Heritage Sites: Sompur Mohavihar, Mosque City of Bagerhat, Sundarbans Reserved Forest.",
+    "source": "Wikidata"
+   },
+   {
+    "text": "The largest shares of people from ethnic minority groups live in Rangamati (58%), Khagrachhari (49%) and Bandarban (41%).",
+    "source": "BBS Census 2022"
+   },
+   {
+    "text": "Dhaka has the most mapped heritage sites (209 of 1014).",
+    "source": "OpenStreetMap"
+   },
+   {
+    "text": "The map has 14 wonders, each chosen by a written rule — 7 natural and 7 built.",
+    "source": "docs/CIV_MAPPING.md"
+   }
+  ]
+ },
+ "infrastructure": {
+  "title": "Infrastructure Advisor",
+  "facts": [
+   {
+    "text": "The longest bridge over a big river is the Padma Bridge (6.7 km over the river).",
+    "source": "OpenStreetMap + HydroRIVERS"
+   },
+   {
+    "text": "150 power plants are mapped with 19,645 MW of known capacity, including the Ruppur Nuclear Power Plant.",
+    "source": "WRI GPPD + OpenStreetMap"
+   },
+   {
+    "text": "OpenStreetMap shows 5,775 km of national highways and 4,232 km of railway.",
+    "source": "OpenStreetMap"
+   },
+   {
+    "text": "In 59 of 64 districts more than 90% of households are on the national grid; in Rangamati only 48% are.",
+    "source": "BBS Census 2022"
+   },
+   {
+    "text": "OurAirports lists 9 large or medium airports, 3 of them international and 8 with scheduled flights.",
+    "source": "OurAirports"
+   }
+  ]
+ },
+ "disaster": {
+  "title": "Disaster Advisor",
+  "facts": [
+   {
+    "text": "88 cyclonic storms have come within 150 km since 1960; 65 made landfall in Bangladesh.",
+    "source": "NOAA IBTrACS"
+   },
+   {
+    "text": "The strongest near Bangladesh since 1980 is the 1991 cyclone (127 kt).",
+    "source": "NOAA IBTrACS (IMD winds)"
+   },
+   {
+    "text": "A 1-in-100-year river flood would cover about 51% of the land; Sirajganj is the most exposed district (98%).",
+    "source": "Copernicus EMS / GloFAS flood hazard"
+   },
+   {
+    "text": "Bhola sees the most cyclone tracks: on average 34 storms passed within 100 km of each hex.",
+    "source": "NOAA IBTrACS"
+   },
+   {
+    "text": "Since 1994, GLIDE lists 46 floods and 20 tropical cyclones for Bangladesh.",
+    "source": "GLIDE via HDX"
+   }
+  ]
+ },
+ "agriculture": {
+  "title": "Agriculture Advisor",
+  "facts": [
+   {
+    "text": "About 46% of the land is cropland.",
+    "source": "ESA WorldCover 2021"
+   },
+   {
+    "text": "38% of workers are in agriculture nationally; in Sunamganj it is 63%.",
+    "source": "BBS Census 2022"
+   },
+   {
+    "text": "Dinajpur has the highest average Food yield of any district (3.7 out of 5).",
+    "source": "ESA WorldCover (Food = cropland share)"
+   },
+   {
+    "text": "Most mapped shrimp and fish farms are in Satkhira and Shariatpur.",
+    "source": "OpenStreetMap aquaculture"
+   },
+   {
+    "text": "101 hexes are char land — sandy river islands along the Jamuna, Teesta and Padma.",
+    "source": "JRC Global Surface Water + WorldCover + HydroRIVERS"
+   }
+  ]
+ }
+}

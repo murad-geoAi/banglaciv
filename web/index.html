@@ -2,44 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BanglaCiv</title>
+<meta name="description" content="Bangladesh as a Civilization-style strategy map, built from real public data: terrain, rivers, cities, yields, wonders, cyclones and floods.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BanglaCiv — Bangladesh as a strategy-game map, from real data">
+<meta property="og:description" content="4,000 hexes, 64 cities, 14 rule-picked wonders, 19 lenses. Every number from public data: census, satellites, OpenStreetMap.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BanglaCiv — Bangladesh as a strategy-game map, from real data">
+<meta name="twitter:image" content="og.png">
+<meta name="theme-color" content="#2b2111">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<style>
-  html, body, #map { margin: 0; height: 100%; background: #1d3a4a; }
-  .panel { position: absolute; background: #f4ead5ee; font: 13px system-ui, sans-serif;
-           border-radius: 6px; color: #2b2111; box-shadow: 0 2px 8px #0005; }
-  #hud { top: 10px; left: 10px; right: 10px; padding: 8px 12px; max-width: 760px; }
-  #lenses { top: 64px; left: 10px; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; max-width: calc(100% - 32px); }
-  #lenses button { font: 12px system-ui, sans-serif; border: 1px solid #8a7550; background: #fbf5e6;
-                   color: #2b2111; border-radius: 14px; padding: 4px 10px; cursor: pointer; }
-  #lenses button.on { background: #2f5e3e; color: #fbf5e6; border-color: #2f5e3e; }
-  #legend { bottom: 30px; left: 10px; padding: 8px 10px; line-height: 1.5; max-width: 240px; }
-  #legend .row { display: flex; align-items: center; gap: 6px; }
-  #legend .sw { width: 14px; height: 12px; border-radius: 2px; border: 1px solid #0003; flex: none; }
-  #legend .unit, #legend .src { font-size: 11px; color: #6b5a3a; }
-  .city { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
-          font: 600 12px system-ui, sans-serif; color: #fbf5e6; background: #6b2d1fee; border: 1.5px solid #e8c77a;
-          border-radius: 4px; padding: 1px 6px; box-shadow: 0 1px 4px #0007; }
-  .city.capital { background: #8a1f1fee; font-size: 14px; }
-  .city .pop { background: #e8c77a; color: #3b2410; border-radius: 3px; padding: 0 4px; font-size: 11px; }
-  .city .star:empty { display: none; }
-  .city.minor { display: none; background: #4a3b2cdd; font-weight: 500; font-size: 11px; border-color: #b9a274; }
-  body.show-minor .city.minor { display: flex; }
-  .wonder { display: flex; align-items: center; gap: 3px; cursor: pointer; }
-  .wonder .wn { display: none; font: 600 11px system-ui, sans-serif; color: #fbf5e6; background: #2b2111cc;
-                padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
-  body.show-minor .wonder .wn { display: inline; }
-  @media (max-width: 600px) { #legend { font-size: 11px; } #lenses { top: 72px; } }
-</style>
+<link rel="stylesheet" href="style.css?v=8b">
 </head>
 <body>
 <div id="map"></div>
-<div id="hud" class="panel"><b>BanglaCiv</b> — <span id="info">Hover or tap a hex; click a city.</span></div>
-<div id="lenses" class="panel"></div>
-<div id="legend" class="panel"></div>
+<div id="loading">Surveying the delta…</div>
+
+<header id="topbar">
+  <div id="brand"><h1>BanglaCiv</h1><small>Bangladesh as a strategy-game map, built from real data</small></div>
+  <div class="spacer"></div>
+  <button class="tb-btn" data-panel="advisors" title="Advisors"><span class="ic" data-ic="advisors"></span><span class="lbl">Advisors</span></button>
+  <button class="tb-btn" data-panel="explorer" title="Explorer"><span class="ic" data-ic="explorer"></span><span class="lbl">Explorer</span></button>
+  <button class="tb-btn" data-panel="about" title="About & sources"><span class="ic" data-ic="help"></span><span class="lbl">About</span></button>
+</header>
+
+<nav id="lenses" aria-label="Lenses"></nav>
+
+<div id="legend" class="panel stitched">
+  <div class="lg-title"><span class="lg-name">Terrain</span><button class="lg-toggle" title="Show/hide legend">▾</button></div>
+  <div class="lg-body"></div>
+</div>
+<div id="info" class="panel"></div>
+
+<aside id="drawer" class="panel stitched">
+  <header><h2></h2><button class="close" title="Close">×</button></header>
+  <div class="body"></div>
+</aside>
+
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/h3-js@4.1.0/dist/h3-js.umd.js"></script>
-<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="icons.js?v=8b"></script>
+<script>document.querySelectorAll('.ic').forEach(e => { e.outerHTML = UI_ICONS[e.dataset.ic]; });</script>
+<script src="panels.js?v=8b"></script>
+<script src="app.js?v=8b"></script>
 </body>
 </html>
