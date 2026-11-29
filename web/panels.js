@@ -14,9 +14,9 @@ const Panels = (() => {
     const d = drawer();
     d.querySelector('h2').innerHTML = title;
     d.querySelector('.body').innerHTML = html;
-    d.querySelector('.body').scrollTop = 0;
     d.classList.toggle('wide', wide);
     d.classList.add('open');
+    d.querySelector('.body').scrollTop = 0;  // after 'open': scrollTop is ignored while the drawer is display:none
     document.querySelectorAll('.tb-btn').forEach(b => b.classList.toggle('on', b.dataset.panel === which));
   }
   function close() {
