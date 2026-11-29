@@ -8,7 +8,7 @@
 - [x] **Phase 6** — Hazards (cyclones, floods)
 - [x] **Phase 7** — Civ mapping: yields, districts, wonders, resources
 - [x] **Phase 8** — Frontend polish: lenses, City View, Advisors, Explorer, "?" panel
-- [ ] **Phase 9** — Verification (tests, spot checks, browser click-through)
+- [x] **Phase 9** — Verification (tests, spot checks, browser click-through)
 - [ ] **Phase 10** — Deploy to GitHub Pages, README, screenshots
 
 ## Notes
@@ -155,3 +155,53 @@
 - Checked in the browser (desktop + 375 px phone): every lens, City View (Dhaka, Gazipur, Chattogram),
   Advisors, Explorer (both levels), About. No console errors.
 - Asset URLs carry ?v= cache-busters (bump on deploy).
+
+### Phase 9 — Verification (2026-11-28)
+**Automated tests:** 31 pytest checks pass (`make test`): population totals, per-district sums, census
+row fix, cities, Dhaka top city by population *and* night lights, garment belt, Chattogram Harbor,
+Sundarbans mangrove, brief wonders, yields in range, resources sourced, hazards, and the exported web
+data (every shown hex lens is a number or explicit "no data"; only Gold has gaps, < 2% of hexes).
+
+**Bugs the new web-data tests caught (fixed):**
+- Power lens would have shown 97% of hexes as gray "no data": hexes without a plant had no value.
+  Export now writes 0 MW there.
+- Two DATA_LOG rows had no URL (OSM tea / OSM extra tags) → fixed.
+
+**Spot check — 10 random districts** (`tests/spot_check.py`, seed 2026) against sources the pipeline
+does *not* read directly (BBS PDF tables, separate workbook sheets):
+
+| District | Population (pipeline) | BBS PDF A-1.1 | Δ | Literacy (pipeline / PDF A-1.7) | Grid electricity (pipeline / own sheet) | Internet 15+ (pipeline / own sheet) | Hex pop vs census |
+|---|---|---|---|---|---|---|---|
+| Bagerhat | 1,613,076 | 1,613,079 | -0.000% | 81.42 / 81.32 | 97.85 / 97.85 | 28.58 / 28.58 | +1.2% |
+| Bogura | 3,734,297 | 3,734,300 | -0.000% | 72.55 / 72.44 | 98.42 / 98.42 | 30.71 / 30.71 | +2.3% |
+| Cox's Bazar | 2,823,268 | 2,823,265 | +0.000% | 71.58 / 71.45 | 88.96 / 88.96 | 37.42 / 37.42 | -1.2% |
+| Faridpur | 2,162,879 | 2,162,876 | +0.000% | 72.13 / 71.99 | 99.05 / 99.05 | 36.21 / 36.21 | -0.2% |
+| Habiganj | 2,358,886 | 2,358,886 | +0.000% | 69.44 / 69.32 | 98.30 / 98.3 | 31.57 / 31.57 | +1.7% |
+| Joypurhat | 956,431 | 956,430 | +0.000% | 73.73 / 73.63 | 98.90 / 98.9 | 27.13 / 27.13 | -0.5% |
+| Kurigram | 2,329,160 | 2,329,161 | -0.000% | 65.13 / 64.99 | 96.31 / 96.31 | 19.05 / 19.05 | +2.3% |
+| Manikganj | 1,558,025 | 1,558,024 | +0.000% | 71.17 / 71.08 | 98.64 / 98.64 | 38.52 / 38.52 | +2.8% |
+| Pabna | 2,909,624 | 2,909,622 | +0.000% | 70.49 / 70.38 | 99.31 / 99.31 | 30.22 / 30.22 | -3.7% |
+| Rangamati | 647,586 | 647,587 | -0.000% | 71.41 / 71.33 | 47.54 / 47.54 | 32.12 / 32.12 | +11.6% |
+
+Max population difference vs PDF: 0.000%
+
+- Population matches the BBS PDF to ±3 people. Electricity and internet match their own sheets
+  exactly — including Cox's Bazar and Joypurhat, two of the six rows that were mis-aligned in the
+  merged HDX sheet, confirming the Phase 4 fix.
+- Literacy is ~0.1 point above the PDF everywhere: the pipeline uses final census figures, the PDF
+  is the preliminary report. Expected.
+- "Hex pop vs census" is the sum of hexes *assigned* to the district (largest overlap). Border hexes
+  carry population across lines, so small districts differ (Rangamati +11.6%); the national total
+  and the per-district scaling are exact.
+
+**Source links:** all 29 unique URLs in the "?" panel checked. 27 respond (200/202/206). Fixed 3 dead
+or malformed links (OurAirports → data mirror, WorldPop VIIRS → file link, NASA landslides →
+catalog.data.gov). Remaining: UNESCO returns 403 to scripts but opens in a browser (checked);
+NGA World Port Index returns 503 (server down) — both are FAILED sources.
+
+**Browser click-through:** all 19 lenses (legend built, button active), City View for Dhaka,
+Gazipur, Chattogram, Sylhet, Rangamati, Cox's Bazar, Barguna (no NaN/undefined), wonder popup,
+Advisors (6), Explorer (district + upazila, hover highlight, sort), About (31 sources + rules),
+phone layout at 375 px. No console errors.
+
+**Reproducibility:** `make all` rebuilds everything from data/raw in ~87 s; tests pass afterwards.

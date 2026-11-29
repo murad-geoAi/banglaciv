@@ -44,6 +44,7 @@ def records(df, nd=3):
 # ---------------- hexes (slim)
 h = pd.read_parquet(PROCESSED / "hexes.parquet").merge(pd.read_parquet(PROCESSED / "hex_civ.parquet"), on="h3", how="left")
 h.loc[~h.in_bgd, ["adm2_pcode", "adm3_pcode"]] = None  # boundary slivers outside the country carry no admin code
+h.loc[h.in_bgd, "power_mw"] = h.loc[h.in_bgd, "power_mw"].fillna(0)  # no plant in hex = 0 MW, not "no data"
 INT_COLS = ["pop", "pop_density_km2", "n_factory_garment", "power_mw", "cyclone_count", "quakes_100km", "elev_mean",
             "food", "production", "gold", "science", "culture", "faith"]
 FRAC_COLS = ["land_frac", "lc_crop_frac", "water_seasonal_frac", "flood100_frac"]
