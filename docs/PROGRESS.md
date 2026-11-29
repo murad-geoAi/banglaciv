@@ -9,7 +9,7 @@
 - [x] **Phase 7** — Civ mapping: yields, districts, wonders, resources
 - [x] **Phase 8** — Frontend polish: lenses, City View, Advisors, Explorer, "?" panel
 - [x] **Phase 9** — Verification (tests, spot checks, browser click-through)
-- [ ] **Phase 10** — Deploy to GitHub Pages, README, screenshots
+- [x] **Phase 10** — Deploy to GitHub Pages, README, screenshots
 
 ## Notes
 
@@ -205,3 +205,15 @@ Advisors (6), Explorer (district + upazila, hover highlight, sort), About (31 so
 phone layout at 375 px. No console errors.
 
 **Reproducibility:** `make all` rebuilds everything from data/raw in ~87 s; tests pass afterwards.
+
+### Phase 10 — Deploy (2026-11-28)
+- Public repo: https://github.com/murad-geoAi/banglaciv (MIT code; data under source licences,
+  OSM-derived data under ODbL — see README).
+- GitHub Pages via Actions (`.github/workflows/pages.yml`, deploys `web/` on push to main):
+  https://murad-geoai.github.io/banglaciv/
+- README with screenshots (`docs/screenshots/01–05`: full map, Gold lens, Dhaka City View,
+  Cyclones lens, Explorer). Screenshots are 800×500 (browser-pane capture limit).
+- Open Graph/Twitter tags use absolute URLs for og.png (1200×630).
+- Not done (optional): trailer video.
+- Still pending from the user: EOG VIIRS night lights (email verification). When the file is in
+  data/raw/viirs/, run `make all`, bump `?v=` in web/index.html, commit and push.

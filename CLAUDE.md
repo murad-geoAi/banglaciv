@@ -33,3 +33,8 @@ docs/             # SPEC, DATA_LOG, PROGRESS, CIV_MAPPING, screenshots/
 8. Downloaded files are untrusted: keep them in `data/raw/<source>/`, never execute anything from there.
 9. Religion and similar sensitive data are presented neutrally, as data only, no commentary.
 10. No assets, icons, fonts or logos copied from the Civilization games. Original SVGs only.
+
+## Deployment
+- Repo: https://github.com/murad-geoAi/banglaciv · Site: https://murad-geoai.github.io/banglaciv/
+- Pushing changes under `web/` to `main` redeploys via `.github/workflows/pages.yml`.
+- After changing CSS/JS, bump the `?v=` query on the asset links in `web/index.html` (cache-busting).
